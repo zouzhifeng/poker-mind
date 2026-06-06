@@ -1,0 +1,65 @@
+import { PrismaClient } from '@prisma/client'
+import bcrypt from 'bcrypt'
+
+const prisma = new PrismaClient()
+
+const PRESET_TAGS = [
+  { name: '紧凶 (TAG)', category: '整体风格', color: '#3B82F6' },
+  { name: '松凶 (LAG)', category: '整体风格', color: '#EF4444' },
+  { name: '跟注站', category: '整体风格', color: '#F59E0B' },
+  { name: '岩石', category: '整体风格', color: '#6B7280' },
+  { name: '疯狂型', category: '整体风格', color: '#8B5CF6' },
+  { name: '常规', category: '整体风格', color: '#10B981' },
+  { name: '频繁4-bet诈唬', category: '翻前', color: '#EC4899' },
+  { name: '面对3-bet弃牌率极高', category: '翻前', color: '#EC4899' },
+  { name: '小对子总是平跟入池', category: '翻前', color: '#EC4899' },
+  { name: '持续下注频率70%+', category: '翻后', color: '#14B8A6' },
+  { name: '转牌控池', category: '翻后', color: '#14B8A6' },
+  { name: '河牌大注必是坚果', category: '翻后', color: '#14B8A6' },
+  { name: '输大底后容易上头', category: '特殊行为', color: '#F97316' },
+  { name: '对女性玩家过度攻击', category: '特殊行为', color: '#F97316' },
+  { name: '定时频繁看手牌', category: '特殊行为', color: '#F97316' },
+]
+
+async function main() {
+  console.log('Seeding preset tags...')
+  for (const tag of PRESET_TAGS) {
+    await prisma.tag.upsert({
+      where: { id: `preset-${tag.name}` },
+      update: {},
+      create: {
+        id: `preset-${tag.name}`,
+        userId: null,
+        name: tag.name,
+        category: tag.category,
+        isPreset: true,
+        color: tag.color,
+      },
+    })
+  }
+
+  const adminPassword = process.env.ADMIN_INIT_PASSWORD || 'admin123'
+  const passwordHash = await bcrypt.hash(adminPassword, 10)
+
+  console.log('Seeding admin user...')
+  await prisma.user.upsert({
+    where: { username: 'admin' },
+    update: {},
+    create: {
+      username: 'admin',
+      nickname: '管理员',
+      passwordHash,
+      role: 'admin',
+      status: 'active',
+    },
+  })
+
+  console.log('Seed complete.')
+}
+
+main()
+  .catch((e) => {
+    console.error(e)
+    process.exit(1)
+  })
+  .finally(() => prisma.$disconnect())

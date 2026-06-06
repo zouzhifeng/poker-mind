@@ -1,0 +1,80 @@
+<template>
+  <div class="max-w-2xl mx-auto p-4 md:p-6">
+    <div v-if="playerStore.loading" class="text-center py-10 text-[#71717A]">加载中...</div>
+    <div v-else-if="playerStore.current">
+      <div class="flex items-center gap-4 mb-6">
+        <button class="text-[#A1A1AA] hover:text-[#E4E4E7]" @click="$router.back()">← 返回</button>
+        <div class="flex-1" />
+        <n-button size="small" @click="$router.push(`/players/${playerStore.current.id}/edit`)">编辑</n-button>
+        <n-popconfirm @positive-click="handleDelete">
+          <template #trigger><n-button size="small" type="error" secondary>删除</n-button></template>
+          确定删除该对手吗？
+        </n-popconfirm>
+      </div>
+
+      <n-card>
+        <div class="flex items-start gap-4">
+          <div class="w-16 h-16 rounded-full bg-primary/20 flex items-center justify-center text-2xl font-bold text-primary flex-shrink-0">
+            {{ getAvatarText(playerStore.current.name) }}
+          </div>
+          <div class="flex-1 min-w-0">
+            <h2 class="text-xl font-bold mb-1">{{ playerStore.current.name }}</h2>
+            <div v-if="playerStore.current.style" class="flex items-center gap-2">
+              <n-tag :color="{ color: getStyleColor(playerStore.current.style) }" size="small">
+                {{ getStyleLabel(playerStore.current.style) }}
+              </n-tag>
+            </div>
+          </div>
+        </div>
+
+        <div class="mt-4">
+          <div class="flex items-center justify-between mb-2">
+            <span class="text-sm font-medium text-[#A1A1AA]">公开共享</span>
+            <n-switch :value="playerStore.current.isPublic" @update:value="togglePublic" />
+          </div>
+        </div>
+
+        <div v-if="playerStore.current.note" class="mt-4 p-3 bg-[#1E1E2E] rounded-lg text-sm text-[#A1A1AA]">
+          {{ playerStore.current.note }}
+        </div>
+      </n-card>
+
+      <n-card class="mt-4" title="标签">
+        <PlayerTagCloud :player-id="playerStore.current.id" :tags="playerStore.current.tags" @update="refresh" />
+      </n-card>
+    </div>
+  </div>
+</template>
+
+<script setup lang="ts">
+import { onMounted } from 'vue'
+import { useRoute, useRouter } from 'vue-router'
+import { NCard, NButton, NTag, NSwitch, NPopconfirm, useMessage } from 'naive-ui'
+import { usePlayerStore } from '../stores/player'
+import PlayerTagCloud from '../components/player/PlayerTagCloud.vue'
+import { getAvatarText, getStyleColor, getStyleLabel } from '../utils'
+
+const route = useRoute()
+const router = useRouter()
+const playerStore = usePlayerStore()
+const message = useMessage()
+
+async function refresh() {
+  await playerStore.fetchById(route.params.id as string)
+}
+
+async function togglePublic(value: boolean) {
+  await playerStore.update(playerStore.current!.id, { isPublic: value })
+  message.success(value ? '已设为公开' : '已设为私有')
+}
+
+async function handleDelete() {
+  await playerStore.remove(playerStore.current!.id)
+  message.success('已删除')
+  router.push('/')
+}
+
+onMounted(async () => {
+  await playerStore.fetchById(route.params.id as string)
+})
+</script>

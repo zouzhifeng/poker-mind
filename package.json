@@ -1,0 +1,22 @@
+{
+  "name": "poker-mind",
+  "version": "1.0.0",
+  "private": true,
+  "workspaces": [
+    "server",
+    "client",
+    "admin"
+  ],
+  "scripts": {
+    "dev:server": "npm run dev -w server",
+    "dev:client": "npm run dev -w client",
+    "dev:admin": "npm run dev -w admin",
+    "dev": "concurrently \"npm run dev:server\" \"npm run dev:client\"",
+    "build:server": "npm run build -w server",
+    "build:client": "npm run build -w client",
+    "build:admin": "npm run build -w admin"
+  },
+  "devDependencies": {
+    "concurrently": "^8.2.2"
+  }
+}
