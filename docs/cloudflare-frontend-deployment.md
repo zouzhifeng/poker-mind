@@ -61,7 +61,7 @@ admin/functions/api/[[path]].ts
 当前环境变量配置：
 
 ```text
-API_ORIGIN=http://49.235.191.165
+API_ORIGIN=http://poker-api-origin.zouzhifeng.site
 ```
 
 配置文件位置：
@@ -71,11 +71,16 @@ client/wrangler.jsonc
 admin/wrangler.jsonc
 ```
 
-直接使用 IP 仅适合首次验证。正式生产环境应先为后端配置 HTTPS API 域名或 Cloudflare Tunnel，再将值修改为：
+Cloudflare Workers 子请求不能直接访问裸 IP，否则会返回 `403 error code: 1003`。需要在 Cloudflare DNS 中创建：
 
 ```text
-API_ORIGIN=https://api.example.com
+Type: A
+Name: poker-api-origin
+IPv4 address: 49.235.191.165
+Proxy status: DNS only（灰云）
 ```
+
+后续为源站配置 HTTPS 或 Cloudflare Tunnel 后，再将 `API_ORIGIN` 改为 HTTPS 地址。
 
 `API_ORIGIN` 不是密钥，但应在 Production 和 Preview 环境中分别配置，避免预览版本误操作生产数据。
 
@@ -113,7 +118,7 @@ Build output directory: dist
 
 ```text
 NODE_VERSION=20
-API_ORIGIN=http://49.235.191.165
+API_ORIGIN=http://poker-api-origin.zouzhifeng.site
 ```
 
 保存并执行首次部署。
