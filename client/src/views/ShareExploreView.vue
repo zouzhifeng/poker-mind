@@ -19,6 +19,7 @@
           :key="player.id"
           :player="player"
           :is-favorited="favoritedIds.has(player.id)"
+          @click="openDetail(player)"
           @favorite="handleFavorite(player.id)"
           @unfavorite="handleUnfavorite(player.id)"
         />
@@ -34,19 +35,41 @@
     </div>
 
     <EmptyState v-else message="暂时没有公开的对手" />
+
+    <SharePlayerDetailModal
+      v-if="selectedPlayer"
+      :player="selectedPlayer"
+      :is-favorited="favoritedIds.has(selectedPlayer.id)"
+      @close="selectedPlayer = null"
+      @update:is-favorited="handleFavoritedChange(selectedPlayer!.id, $event)"
+      @sync="handleShowSyncDialog"
+    />
+
+    <SyncMergeDialog
+      v-if="syncingPlayer"
+      :shared-player="syncingPlayer"
+      @close="syncingPlayer = null"
+      @confirm="handleSyncConfirm"
+    />
   </div>
 </template>
 
 <script setup lang="ts">
-import { ref, computed, onMounted } from 'vue'
+import { ref, onMounted } from 'vue'
 import { NSelect, NPagination, useMessage } from 'naive-ui'
 import { useShareStore } from '../stores/share'
+import * as shareApi from '../api/share'
 import SharePlayerCard from '../components/share/SharePlayerCard.vue'
+import SharePlayerDetailModal from '../components/share/SharePlayerDetailModal.vue'
+import SyncMergeDialog from '../components/share/SyncMergeDialog.vue'
 import EmptyState from '../components/common/EmptyState.vue'
+import type { PublicPlayer } from '../api/share'
 
 const shareStore = useShareStore()
 const message = useMessage()
 const favoritedIds = ref(new Set<string>())
+const selectedPlayer = ref<PublicPlayer | null>(null)
+const syncingPlayer = ref<PublicPlayer | null>(null)
 
 const styleOptions = [
   { label: '全部', value: '' },
@@ -64,6 +87,29 @@ function onFilterChange(value: string) {
   shareStore.fetchExplore()
 }
 
+function openDetail(player: PublicPlayer) {
+  selectedPlayer.value = player
+}
+
+function handleShowSyncDialog(player: PublicPlayer) {
+  selectedPlayer.value = null
+  syncingPlayer.value = player
+}
+
+async function handleSyncConfirm(targetPlayerId: string | undefined) {
+  if (!syncingPlayer.value) return
+  try {
+    const result = await shareApi.syncPlayer(syncingPlayer.value.id, targetPlayerId)
+    favoritedIds.value.add(syncingPlayer.value.id)
+    const actionLabel = result.action === 'merged' ? '合并' : '同步'
+    message.success(`${actionLabel}完成`)
+    syncingPlayer.value = null
+    await shareStore.fetchExplore()
+  } catch (err: any) {
+    message.error(err.response?.data?.error || '同步失败')
+  }
+}
+
 async function handleFavorite(playerId: string) {
   try {
     await shareStore.favorite(playerId)
@@ -78,6 +124,14 @@ async function handleUnfavorite(playerId: string) {
   await shareStore.unfavorite(playerId)
   favoritedIds.value.delete(playerId)
   message.success('已取消收藏')
+}
+
+function handleFavoritedChange(playerId: string, value: boolean) {
+  if (value) {
+    favoritedIds.value.add(playerId)
+  } else {
+    favoritedIds.value.delete(playerId)
+  }
 }
 
 async function loadFavorites() {

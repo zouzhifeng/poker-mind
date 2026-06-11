@@ -36,6 +36,11 @@ const router = createRouter({
       component: () => import('../views/ShareExploreView.vue'),
     },
     {
+      path: '/battle',
+      name: 'Battle',
+      component: () => import('../views/BattleView.vue'),
+    },
+    {
       path: '/settings',
       name: 'Settings',
       component: () => import('../views/SettingsView.vue'),

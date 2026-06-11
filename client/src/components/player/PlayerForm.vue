@@ -10,7 +10,7 @@
       </n-form-item>
 
       <n-form-item label="备注">
-        <n-input v-model:value="form.note" type="textarea" placeholder="外貌、口头禅等补充信息" rows="3" />
+        <n-input v-model:value="form.note" type="textarea" placeholder="下注习惯等补充信息" rows="3" />
       </n-form-item>
 
       <n-form-item label="标签">

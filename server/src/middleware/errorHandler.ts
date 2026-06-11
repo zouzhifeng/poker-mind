@@ -1,6 +1,14 @@
 import { Request, Response, NextFunction } from 'express'
 
 export function errorHandler(err: Error, _req: Request, res: Response, _next: NextFunction): void {
-  console.error(err.stack)
-  res.status(500).json({ error: '服务器内部错误' })
+  const message = err.message || '服务器内部错误'
+  const knownErrors = [
+    '对手不存在', '该对手未公开', '不能同步自己的对手', '不能同步自己的对手',
+    '用户名或密码错误', '账号已被禁用', '用户不存在', '用户名已存在',
+    '标签不存在', '不能修改预设标签', '不能删除预设标签', '无权修改此标签', '无权删除此标签',
+    '目标对手不存在', '已经收藏过该对手',
+  ]
+  const isKnown = knownErrors.some((e) => message.includes(e))
+  res.status(isKnown ? 400 : 500).json({ error: isKnown ? message : '服务器内部错误' })
+  if (!isKnown) console.error(err.stack)
 }

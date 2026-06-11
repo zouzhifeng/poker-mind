@@ -45,3 +45,23 @@ export async function fetchFavorites(): Promise<FavoriteResponse> {
   const { data } = await apiClient.get('/share/favorites')
   return data
 }
+
+export interface SyncResult {
+  action: 'created' | 'merged'
+  player: {
+    id: string
+    name: string
+    avatar: string | null
+    style: string | null
+    note: string | null
+    tags: Tag[]
+    createdAt: string
+    updatedAt: string
+  }
+  newTagIds?: string[]
+}
+
+export async function syncPlayer(sharedPlayerId: string, targetPlayerId?: string): Promise<SyncResult> {
+  const { data } = await apiClient.post(`/share/sync/${sharedPlayerId}`, { targetPlayerId })
+  return data
+}

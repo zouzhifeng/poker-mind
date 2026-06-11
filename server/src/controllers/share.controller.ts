@@ -32,3 +32,11 @@ export async function listFavorites(req: AuthRequest, res: Response, next: NextF
     res.json(result)
   } catch (err) { next(err) }
 }
+
+export async function sync(req: AuthRequest, res: Response, next: NextFunction) {
+  try {
+    const targetPlayerId = req.body.targetPlayerId as string | undefined
+    const result = await shareService.syncPlayer(req.user!.userId, req.params.playerId, targetPlayerId)
+    res.status(result.action === 'created' ? 201 : 200).json(result)
+  } catch (err) { next(err) }
+}

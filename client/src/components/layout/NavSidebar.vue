@@ -30,6 +30,7 @@ const authStore = useAuthStore()
 
 const navItems = [
   { path: '/', label: '对手库', icon: '👤' },
+  { path: '/battle', label: '实时对战', icon: '♠' },
   { path: '/share', label: '共享发现', icon: '🔍' },
   { path: '/settings', label: '设置', icon: '⚙️' },
 ]

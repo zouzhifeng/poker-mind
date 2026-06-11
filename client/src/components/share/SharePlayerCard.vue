@@ -1,5 +1,5 @@
 <template>
-  <div class="bg-[#2A2A3E] rounded-lg p-4 border border-[#3F3F55]">
+  <div class="bg-[#2A2A3E] rounded-lg p-4 border border-[#3F3F55] cursor-pointer hover:bg-[#363650] transition-colors" @click="$emit('click')">
     <div class="flex items-center gap-3">
       <div class="w-10 h-10 rounded-full bg-primary/20 flex items-center justify-center text-lg font-bold text-primary flex-shrink-0">
         {{ getAvatarText(player.name) }}
@@ -29,7 +29,7 @@ import { getAvatarText, getStyleColor, getStyleLabel } from '../../utils'
 import type { PublicPlayer } from '../../api/share'
 
 const props = defineProps<{ player: PublicPlayer; isFavorited: boolean }>()
-const emit = defineEmits<{ favorite: []; unfavorite: [] }>()
+const emit = defineEmits<{ favorite: []; unfavorite: []; click: [] }>()
 
 function handleToggle() {
   if (props.isFavorited) {

@@ -20,6 +20,7 @@ const route = useRoute()
 
 const tabItems = [
   { path: '/', label: '对手库', icon: '👤' },
+  { path: '/battle', label: '对战', icon: '♠' },
   { path: '/share', label: '共享', icon: '🔍' },
   { path: '/settings', label: '设置', icon: '⚙️' },
 ]
