@@ -1,0 +1,8 @@
+{
+  "name": "poker-mind-admin",
+  "compatibility_date": "2026-06-11",
+  "pages_build_output_dir": "./dist",
+  "vars": {
+    "API_ORIGIN": "http://49.235.191.165"
+  }
+}
