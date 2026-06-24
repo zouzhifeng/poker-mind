@@ -8,12 +8,12 @@
         <n-select v-model:value="style" clearable placeholder="按风格筛选" :options="styleOptions" />
       </div>
 
-      <div v-if="loading" class="py-10 text-center text-sm text-[#71717A]">正在加载对手库...</div>
+      <div v-if="loading" class="py-10 text-center text-sm text-[#8B8B9B]">正在加载对手库...</div>
       <div v-else-if="filteredPlayers.length" class="mt-4 max-h-[52vh] space-y-2 overflow-y-auto pr-1">
         <button
           v-for="player in filteredPlayers"
           :key="player.id"
-          class="flex w-full items-center gap-3 rounded-lg border border-[#3F3F55] bg-[#252537] p-3 text-left transition-colors hover:border-blue-400 hover:bg-[#2A2A3E]"
+          class="flex w-full items-center gap-3 rounded-lg border border-[#33334D] bg-[#181822] p-3 text-left transition-colors hover:border-blue-400 hover:bg-[#1C1C28]"
           @click="$emit('select', player)"
         >
           <div class="flex h-10 w-10 flex-shrink-0 items-center justify-center rounded-full bg-primary/20 font-bold text-primary">
@@ -29,7 +29,7 @@
       </div>
 
       <div v-else class="py-10 text-center">
-        <div class="text-sm text-[#A1A1AA]">{{ emptyMessage }}</div>
+        <div class="text-sm text-[#B8B8C4]">{{ emptyMessage }}</div>
         <n-button class="mt-4" type="primary" secondary @click="$emit('create-player')">新建对手</n-button>
       </div>
     </n-card>

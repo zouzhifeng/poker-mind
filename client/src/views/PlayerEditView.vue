@@ -1,8 +1,8 @@
 <template>
   <div class="max-w-2xl mx-auto p-4 md:p-6">
-    <div v-if="playerStore.loading" class="text-center py-10 text-[#71717A]">加载中...</div>
+    <div v-if="playerStore.loading" class="text-center py-10 text-[#8B8B9B]">加载中...</div>
     <template v-else-if="playerStore.current">
-      <button class="text-[#A1A1AA] hover:text-[#E4E4E7] mb-4" @click="$router.back()">← 返回</button>
+      <button class="text-[#B8B8C4] hover:text-[#EDEDF2] mb-4" @click="$router.back()">← 返回</button>
       <h1 class="text-xl font-bold mb-6">编辑对手</h1>
       <PlayerForm :initial="playerStore.current" @submit="handleUpdate" @cancel="$router.back()" />
     </template>

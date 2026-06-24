@@ -1,0 +1,9 @@
+ALTER TABLE "hand_records"
+  ADD COLUMN "tableSize" INTEGER NOT NULL DEFAULT 9,
+  ADD COLUMN "smallBlind" VARCHAR(10) NOT NULL DEFAULT '0.5',
+  ADD COLUMN "bigBlind" VARCHAR(10) NOT NULL DEFAULT '1',
+  ADD COLUMN "hasAnte" BOOLEAN NOT NULL DEFAULT false,
+  ADD COLUMN "ante" VARCHAR(10);
+
+ALTER TABLE "hand_opponents" DROP CONSTRAINT IF EXISTS "hand_opponents_playerId_fkey";
+ALTER TABLE "hand_opponents" DROP COLUMN IF EXISTS "playerId";

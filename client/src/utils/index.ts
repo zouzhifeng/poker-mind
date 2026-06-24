@@ -17,12 +17,12 @@ export function getStyleLabel(style: string | null): string {
 
 export function getStyleColor(style: string | null): string {
   const map: Record<string, string> = {
-    TAG: '#3B82F6',
-    LAG: '#EF4444',
-    ROCK: '#6B7280',
-    CALLING_STATION: '#F59E0B',
-    MANIAC: '#8B5CF6',
-    REGULAR: '#10B981',
+    TAG: '#6BA5F7',
+    LAG: '#F87171',
+    ROCK: '#9CA3AF',
+    CALLING_STATION: '#FBBF24',
+    MANIAC: '#A78BFA',
+    REGULAR: '#34D399',
   }
-  return style ? map[style] || '#71717A' : '#71717A'
+  return style ? map[style] || '#8B8B9B' : '#8B8B9B'
 }

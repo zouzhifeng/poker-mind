@@ -4,7 +4,7 @@
       <TagBadge v-for="tag in tags" :key="tag.id" :tag="tag" @remove="handleRemoveTag(tag.id)" />
       <button
         v-if="tags.length === 0"
-        class="text-xs text-[#71717A]"
+        class="text-xs text-[#8B8B9B]"
       >暂无标签</button>
     </div>
     <n-button size="tiny" @click="showSelector = true">编辑标签</n-button>

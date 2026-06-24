@@ -1,6 +1,6 @@
 <template>
   <div class="max-w-2xl mx-auto p-4 md:p-6">
-    <button class="text-[#A1A1AA] hover:text-[#E4E4E7] mb-4" @click="$router.back()">← 返回</button>
+    <button class="text-[#B8B8C4] hover:text-[#EDEDF2] mb-4" @click="$router.back()">← 返回</button>
     <h1 class="text-xl font-bold mb-6">新建对手</h1>
     <PlayerForm @submit="handleCreate" @cancel="$router.back()" />
   </div>

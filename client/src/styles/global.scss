@@ -1,16 +1,16 @@
-// SCSS variables
-$color-bg: #1E1E2E;
-$color-bg-card: #2A2A3E;
-$color-bg-hover: #363650;
-$color-primary: #3B82F6;
-$color-primary-dark: #2563EB;
-$color-text-primary: #E4E4E7;
-$color-text-secondary: #A1A1AA;
-$color-text-muted: #71717A;
-$color-border: #3F3F55;
-$color-danger: #EF4444;
-$color-success: #10B981;
-$color-warning: #F59E0B;
+// SCSS variables — WCAG AA compliant
+$color-bg: #111118;
+$color-bg-card: #1C1C28;
+$color-bg-hover: #282837;
+$color-primary: #6BA5F7;
+$color-primary-dark: #4B8EEE;
+$color-text-primary: #EDEDF2;
+$color-text-secondary: #B8B8C4;
+$color-text-muted: #8B8B9B;
+$color-border: #33334D;
+$color-danger: #F87171;
+$color-success: #34D399;
+$color-warning: #FBBF24;
 
 // Global styles
 * {
@@ -29,10 +29,4 @@ html, body {
 
 #app {
   min-height: 100vh;
-}
-
-// Naive UI dark theme overrides
-.n-config-provider {
-  --n-color: $color-bg;
-  --n-color-embedded: $color-bg-card;
 }

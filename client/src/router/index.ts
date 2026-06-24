@@ -41,6 +41,31 @@ const router = createRouter({
       component: () => import('../views/BattleView.vue'),
     },
     {
+      path: '/hand-records',
+      name: 'HandRecordList',
+      component: () => import('../views/HandRecordListView.vue'),
+    },
+    {
+      path: '/hand-records/new',
+      name: 'HandRecordCreate',
+      component: () => import('../views/HandRecordCreateView.vue'),
+    },
+    {
+      path: '/hand-records/:id/edit',
+      name: 'HandRecordEdit',
+      component: () => import('../views/HandRecordEditView.vue'),
+    },
+    {
+      path: '/hand-records/:id',
+      name: 'HandRecordDetail',
+      component: () => import('../views/HandRecordDetailView.vue'),
+    },
+    {
+      path: '/hand-records/:id/edit',
+      name: 'HandRecordEdit',
+      component: () => import('../views/HandRecordEditView.vue'),
+    },
+    {
       path: '/settings',
       name: 'Settings',
       component: () => import('../views/SettingsView.vue'),

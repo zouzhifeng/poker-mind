@@ -16,19 +16,19 @@
         <FavoriteButton :is-favorited="isFavorited" @toggle="handleToggleFavorite" />
       </div>
 
-      <div v-if="player.note" class="mt-4 p-3 bg-[#1E1E2E] rounded-lg text-sm text-[#A1A1AA] whitespace-pre-wrap">
+      <div v-if="player.note" class="mt-4 p-3 bg-[#111118] rounded-lg text-sm text-[#B8B8C4] whitespace-pre-wrap">
         {{ player.note }}
       </div>
 
       <div class="mt-4">
-        <div class="text-xs font-medium text-[#71717A] mb-2">标签</div>
+        <div class="text-xs font-medium text-[#8B8B9B] mb-2">标签</div>
         <div class="flex flex-wrap gap-1.5">
           <TagBadge v-for="tag in player.tags" :key="tag.id" :tag="tag" />
-          <span v-if="player.tags.length === 0" class="text-xs text-[#71717A]">暂无标签</span>
+          <span v-if="player.tags.length === 0" class="text-xs text-[#8B8B9B]">暂无标签</span>
         </div>
       </div>
 
-      <div class="mt-6 pt-4 border-t border-[#3F3F55]">
+      <div class="mt-6 pt-4 border-t border-[#33334D]">
         <n-button type="primary" block @click="handleSync">同步到对手库</n-button>
       </div>
     </n-card>

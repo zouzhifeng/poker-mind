@@ -9,13 +9,13 @@ export default {
     extend: {
       colors: {
         primary: {
-          DEFAULT: '#3B82F6',
-          dark: '#2563EB',
+          DEFAULT: '#6BA5F7',
+          dark: '#4B8EEE',
         },
         surface: {
-          DEFAULT: '#1E1E2E',
-          card: '#2A2A3E',
-          hover: '#363650',
+          DEFAULT: '#111118',
+          card: '#1C1C28',
+          hover: '#282837',
         },
       },
     },

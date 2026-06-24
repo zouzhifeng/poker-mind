@@ -18,19 +18,19 @@ const authStore = useAuthStore()
 
 const themeOverrides = {
   common: {
-    bodyColor: '#1E1E2E',
-    cardColor: '#2A2A3E',
-    modalColor: '#2A2A3E',
-    popoverColor: '#2A2A3E',
-    borderColor: '#3F3F55',
-    textColor1: '#E4E4E7',
-    textColor2: '#A1A1AA',
-    textColor3: '#71717A',
-    primaryColor: '#3B82F6',
-    primaryColorHover: '#2563EB',
-    errorColor: '#EF4444',
-    successColor: '#10B981',
-    warningColor: '#F59E0B',
+    bodyColor: '#111118',
+    cardColor: '#1C1C28',
+    modalColor: '#1C1C28',
+    popoverColor: '#1C1C28',
+    borderColor: '#33334D',
+    textColor1: '#EDEDF2',
+    textColor2: '#B8B8C4',
+    textColor3: '#8B8B9B',
+    primaryColor: '#6BA5F7',
+    primaryColorHover: '#4B8EEE',
+    errorColor: '#F87171',
+    successColor: '#34D399',
+    warningColor: '#FBBF24',
   },
 }
 </script>

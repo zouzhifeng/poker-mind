@@ -1,6 +1,6 @@
 <template>
   <div
-    class="bg-[#2A2A3E] rounded-lg p-4 cursor-pointer hover:bg-[#363650] transition-colors border border-[#3F3F55]"
+    class="bg-[#1C1C28] rounded-lg p-4 cursor-pointer hover:bg-[#282837] transition-colors border border-[#33334D]"
     @click="$emit('click')"
   >
     <div class="flex items-center gap-3">
@@ -13,10 +13,10 @@
           <div v-if="player.style" class="text-xs px-1.5 py-0.5 rounded" :style="{ background: getStyleColor(player.style) + '20', color: getStyleColor(player.style) }">
             {{ getStyleLabel(player.style) }}
           </div>
-          <div class="text-xs text-[#71717A]">{{ player.tags.length }} 个标签</div>
+          <div class="text-xs text-[#8B8B9B]">{{ player.tags.length }} 个标签</div>
         </div>
       </div>
-      <span class="text-[#71717A]">›</span>
+      <span class="text-[#8B8B9B]">›</span>
     </div>
   </div>
 </template>

@@ -5,10 +5,10 @@
         <span class="text-base font-semibold">同步到对手库</span>
       </template>
 
-      <p class="text-xs text-[#A1A1AA] mb-4">将共享对手信息合并到你的对手库中</p>
+      <p class="text-xs text-[#B8B8C4] mb-4">将共享对手信息合并到你的对手库中</p>
 
       <div class="mb-4">
-        <div class="text-xs font-medium text-[#71717A] mb-1">合并到</div>
+        <div class="text-xs font-medium text-[#8B8B9B] mb-1">合并到</div>
         <n-select
           v-model:value="selectedPlayerId"
           :options="playerOptions"
@@ -17,21 +17,21 @@
         />
       </div>
 
-      <div v-if="isMerging && selectedPlayerId" class="bg-[#1E1E2E] rounded-lg p-3 space-y-3 text-sm">
+      <div v-if="isMerging && selectedPlayerId" class="bg-[#111118] rounded-lg p-3 space-y-3 text-sm">
         <div>
-          <div class="text-xs text-[#71717A] mb-1">标签变更</div>
+          <div class="text-xs text-[#8B8B9B] mb-1">标签变更</div>
           <div v-if="newTags.length > 0" class="flex flex-wrap gap-1">
             <span class="text-xs px-1.5 py-0.5 rounded bg-green-500/20 text-green-400">
               +{{ newTags.length }} 个新增
             </span>
             <TagBadge v-for="tag in newTags" :key="tag.id" :tag="tag" />
           </div>
-          <span v-else class="text-xs text-[#71717A]">无新标签</span>
+          <span v-else class="text-xs text-[#8B8B9B]">无新标签</span>
         </div>
 
         <div v-if="noteDiff.hasChange">
-          <div class="text-xs text-[#71717A] mb-1">备注变更</div>
-          <div class="text-xs text-[#71717A] whitespace-pre-wrap">{{ noteDiff.preview }}</div>
+          <div class="text-xs text-[#8B8B9B] mb-1">备注变更</div>
+          <div class="text-xs text-[#8B8B9B] whitespace-pre-wrap">{{ noteDiff.preview }}</div>
         </div>
       </div>
 

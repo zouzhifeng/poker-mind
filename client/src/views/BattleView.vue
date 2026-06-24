@@ -6,12 +6,12 @@
           <h1 class="text-xl font-bold">实时对战</h1>
           <span
             class="rounded-full px-2 py-0.5 text-xs"
-            :class="battleStore.isActive ? 'bg-green-500/15 text-green-400' : 'bg-[#363650] text-[#A1A1AA]'"
+            :class="battleStore.isActive ? 'bg-green-500/15 text-green-400' : 'bg-[#282837] text-[#B8B8C4]'"
           >
             {{ battleStore.isActive ? '进行中' : '配置中' }}
           </span>
         </div>
-        <p class="mt-1 text-xs text-[#71717A]">选择位置并把对手库中的玩家安排到牌桌上</p>
+        <p class="mt-1 text-xs text-[#8B8B9B]">选择位置并把对手库中的玩家安排到牌桌上</p>
       </div>
 
       <div class="flex gap-2">
@@ -25,9 +25,9 @@
       </div>
     </div>
 
-    <div class="overflow-hidden rounded-xl border border-[#3F3F55] bg-[#252537]">
-      <div class="flex items-center justify-between gap-3 border-b border-[#3F3F55] px-3 py-3 md:px-5">
-        <div class="text-sm font-medium text-[#A1A1AA]">牌桌人数</div>
+    <div class="overflow-hidden rounded-xl border border-[#33334D] bg-[#181822]">
+      <div class="flex items-center justify-between gap-3 border-b border-[#33334D] px-3 py-3 md:px-5">
+        <div class="text-sm font-medium text-[#B8B8C4]">牌桌人数</div>
         <n-radio-group
           :value="battleStore.tableSize"
           size="small"
@@ -68,18 +68,18 @@
           />
 
           <div class="grid gap-3 px-1 pb-1 sm:grid-cols-3">
-            <div class="rounded-lg border border-[#3F3F55] bg-[#1E1E2E]/50 p-3">
-              <div class="text-xs text-[#71717A]">我的位置</div>
+            <div class="rounded-lg border border-[#33334D] bg-[#111118]/50 p-3">
+              <div class="text-xs text-[#8B8B9B]">我的位置</div>
               <div class="mt-1 text-sm font-semibold">
                 {{ battleStore.heroSeat ? `座位 ${battleStore.heroSeat.number}` : '尚未选择' }}
               </div>
             </div>
-            <div class="rounded-lg border border-[#3F3F55] bg-[#1E1E2E]/50 p-3">
-              <div class="text-xs text-[#71717A]">已安排对手</div>
+            <div class="rounded-lg border border-[#33334D] bg-[#111118]/50 p-3">
+              <div class="text-xs text-[#8B8B9B]">已安排对手</div>
               <div class="mt-1 text-sm font-semibold">{{ battleStore.seatedOpponentIds.length }} 人</div>
             </div>
-            <div class="rounded-lg border border-[#3F3F55] bg-[#1E1E2E]/50 p-3">
-              <div class="text-xs text-[#71717A]">空余座位</div>
+            <div class="rounded-lg border border-[#33334D] bg-[#111118]/50 p-3">
+              <div class="text-xs text-[#8B8B9B]">空余座位</div>
               <div class="mt-1 text-sm font-semibold">{{ emptySeatCount }} 个</div>
             </div>
           </div>

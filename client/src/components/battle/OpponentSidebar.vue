@@ -3,14 +3,14 @@
     <div class="flex items-start justify-between gap-2">
       <div>
         <h2 class="text-sm font-semibold">对手库</h2>
-        <p class="mt-1 text-[11px] text-[#71717A]">拖拽或点击对手，再放置到座位</p>
+        <p class="mt-1 text-[11px] text-[#8B8B9B]">拖拽或点击对手，再放置到座位</p>
       </div>
       <n-button size="tiny" quaternary @click="$emit('create-player')">新建</n-button>
     </div>
 
     <n-input v-model:value="keyword" class="mt-3" clearable size="small" placeholder="搜索对手" />
 
-    <div v-if="loading" class="py-8 text-center text-xs text-[#71717A]">加载中...</div>
+    <div v-if="loading" class="py-8 text-center text-xs text-[#8B8B9B]">加载中...</div>
     <div v-else-if="availablePlayers.length" class="opponent-list">
       <button
         v-for="player in availablePlayers"
@@ -36,7 +36,7 @@
     </div>
 
     <div v-else class="py-8 text-center">
-      <p class="text-xs text-[#71717A]">{{ emptyMessage }}</p>
+      <p class="text-xs text-[#8B8B9B]">{{ emptyMessage }}</p>
       <n-button class="mt-3" size="tiny" type="primary" secondary @click="$emit('create-player')">
         新建对手
       </n-button>

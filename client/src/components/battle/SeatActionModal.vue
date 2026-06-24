@@ -3,7 +3,7 @@
     <n-card style="width: 420px; max-width: 92vw" closable @close="$emit('close')">
       <template #header>座位 {{ seat.number }}</template>
 
-      <div v-if="seat.type === 'opponent' && seat.player" class="mb-5 rounded-lg bg-[#1E1E2E] p-4">
+      <div v-if="seat.type === 'opponent' && seat.player" class="mb-5 rounded-lg bg-[#111118] p-4">
         <div class="text-base font-semibold">{{ seat.player.name }}</div>
         <div class="mt-1 text-xs" :style="{ color: getStyleColor(seat.player.style) }">
           {{ getStyleLabel(seat.player.style) }}
@@ -12,12 +12,12 @@
           <span
             v-for="tag in seat.player.tags"
             :key="tag.id"
-            class="rounded bg-[#363650] px-2 py-0.5 text-xs text-[#A1A1AA]"
+            class="rounded bg-[#282837] px-2 py-0.5 text-xs text-[#B8B8C4]"
           >
             {{ tag.name }}
           </span>
         </div>
-        <p v-if="seat.player.note" class="mt-3 line-clamp-3 text-xs text-[#A1A1AA]">
+        <p v-if="seat.player.note" class="mt-3 line-clamp-3 text-xs text-[#B8B8C4]">
           {{ seat.player.note }}
         </p>
       </div>

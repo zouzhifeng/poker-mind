@@ -6,7 +6,7 @@
       class="px-3 py-1.5 rounded-full text-xs border transition-colors"
       :class="modelValue === option.value
         ? 'border-primary text-primary bg-primary/10'
-        : 'border-[#3F3F55] text-[#A1A1AA] hover:border-[#71717A]'"
+        : 'border-[#33334D] text-[#B8B8C4] hover:border-[#8B8B9B]'"
       @click="$emit('update:modelValue', modelValue === option.value ? '' : option.value)"
     >
       {{ option.label }}

@@ -9,6 +9,7 @@ import playerRoutes from './routes/player.routes'
 import tagRoutes from './routes/tag.routes'
 import shareRoutes from './routes/share.routes'
 import adminRoutes from './routes/admin.routes'
+import handRecordRoutes from './routes/handRecord.routes'
 
 const app = express()
 
@@ -31,6 +32,7 @@ app.use('/api/players', playerRoutes)
 app.use('/api/tags', tagRoutes)
 app.use('/api/share', shareRoutes)
 app.use('/api/admin', adminRoutes)
+app.use('/api/hand-records', handRecordRoutes)
 
 app.get('/api/health', (_req, res) => {
   res.json({ status: 'ok' })

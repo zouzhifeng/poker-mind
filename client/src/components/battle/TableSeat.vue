@@ -30,7 +30,7 @@
         {{ getAvatarText(seat.player.name) }}
       </div>
       <div class="min-w-0 flex-1">
-        <div class="seat-name text-[#E4E4E7]">{{ seat.player.name }}</div>
+        <div class="seat-name text-[#EDEDF2]">{{ seat.player.name }}</div>
         <div class="seat-meta" :style="{ color: getStyleColor(seat.player.style) }">
           {{ getStyleLabel(seat.player.style) }}
         </div>
@@ -48,8 +48,8 @@
     <template v-else>
       <div class="seat-add">+</div>
       <div class="min-w-0">
-        <div class="seat-name text-[#A1A1AA]">空座位</div>
-        <div class="seat-meta text-[#71717A]">座位 {{ seat.number }}</div>
+        <div class="seat-name text-[#B8B8C4]">空座位</div>
+        <div class="seat-meta text-[#8B8B9B]">座位 {{ seat.number }}</div>
       </div>
     </template>
   </div>
@@ -65,7 +65,7 @@
           {{ getAvatarText(seat.player.name) }}
         </div>
         <div class="min-w-0 flex-1">
-          <div class="break-words text-sm font-semibold text-[#E4E4E7]">{{ seat.player.name }}</div>
+          <div class="break-words text-sm font-semibold text-[#EDEDF2]">{{ seat.player.name }}</div>
           <div class="mt-1 text-xs" :style="{ color: getStyleColor(seat.player.style) }">
             {{ getStyleLabel(seat.player.style) }}
           </div>
@@ -77,15 +77,15 @@
           v-for="tag in seat.player.tags"
           :key="tag.id"
           class="rounded-full px-2 py-0.5 text-[10px]"
-          :style="{ background: (tag.color || '#71717A') + '20', color: tag.color || '#A1A1AA' }"
+          :style="{ background: (tag.color || '#8B8B9B') + '20', color: tag.color || '#B8B8C4' }"
         >
           {{ tag.name }}
         </span>
       </div>
 
-      <div class="mt-3 border-t border-[#3F3F55] pt-2 text-[11px] text-[#71717A]">
+      <div class="mt-3 border-t border-[#33334D] pt-2 text-[11px] text-[#8B8B9B]">
         <div>座位 {{ seat.number }} · {{ seat.player.tags.length }} 个标签</div>
-        <p v-if="seat.player.note" class="mt-2 whitespace-pre-wrap break-words text-[#A1A1AA]">
+        <p v-if="seat.player.note" class="mt-2 whitespace-pre-wrap break-words text-[#B8B8C4]">
           {{ seat.player.note }}
         </p>
         <p v-else class="mt-2">暂无备注</p>
@@ -127,8 +127,8 @@ const position = computed<CSSProperties>(() => ({
 
 const seatClasses = computed(() => ({
   'border-blue-400 bg-blue-500/20 shadow-lg shadow-blue-500/10': props.seat.type === 'hero',
-  'border-purple-400/60 bg-[#2A2A3E] hover:border-purple-300': props.seat.type === 'opponent',
-  'border-dashed border-[#52526B] bg-[#252537] hover:border-blue-400 hover:bg-[#2A2A3E]': props.seat.type === 'empty',
+  'border-purple-400/60 bg-[#1C1C28] hover:border-purple-300': props.seat.type === 'opponent',
+  'border-dashed border-[#44445A] bg-[#181822] hover:border-blue-400 hover:bg-[#1C1C28]': props.seat.type === 'empty',
   'seat-drop-target': dragOver.value,
 }))
 

@@ -1,9 +1,9 @@
 <template>
   <div class="max-w-2xl mx-auto p-4 md:p-6">
-    <div v-if="playerStore.loading" class="text-center py-10 text-[#71717A]">加载中...</div>
+    <div v-if="playerStore.loading" class="text-center py-10 text-[#8B8B9B]">加载中...</div>
     <div v-else-if="playerStore.current">
       <div class="flex items-center gap-4 mb-6">
-        <button class="text-[#A1A1AA] hover:text-[#E4E4E7]" @click="$router.back()">← 返回</button>
+        <button class="text-[#B8B8C4] hover:text-[#EDEDF2]" @click="$router.back()">← 返回</button>
         <div class="flex-1" />
         <n-button size="small" @click="$router.push(`/players/${playerStore.current.id}/edit`)">编辑</n-button>
         <n-popconfirm @positive-click="handleDelete">
@@ -29,12 +29,12 @@
 
         <div class="mt-4">
           <div class="flex items-center justify-between mb-2">
-            <span class="text-sm font-medium text-[#A1A1AA]">公开共享</span>
+            <span class="text-sm font-medium text-[#B8B8C4]">公开共享</span>
             <n-switch :value="playerStore.current.isPublic" @update:value="togglePublic" />
           </div>
         </div>
 
-        <div v-if="playerStore.current.note" class="mt-4 p-3 bg-[#1E1E2E] rounded-lg text-sm text-[#A1A1AA]">
+        <div v-if="playerStore.current.note" class="mt-4 p-3 bg-[#111118] rounded-lg text-sm text-[#B8B8C4]">
           {{ playerStore.current.note }}
         </div>
       </n-card>

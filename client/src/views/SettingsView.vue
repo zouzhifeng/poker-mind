@@ -4,11 +4,11 @@
     <n-card>
       <div class="space-y-4">
         <div>
-          <div class="text-sm text-[#71717A] mb-1">用户名</div>
+          <div class="text-sm text-[#8B8B9B] mb-1">用户名</div>
           <div>{{ authStore.user?.username }}</div>
         </div>
         <div>
-          <div class="text-sm text-[#71717A] mb-1">昵称</div>
+          <div class="text-sm text-[#8B8B9B] mb-1">昵称</div>
           <div>{{ authStore.user?.nickname }}</div>
         </div>
         <n-divider />

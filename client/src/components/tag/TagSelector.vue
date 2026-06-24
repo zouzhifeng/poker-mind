@@ -1,7 +1,7 @@
 <template>
   <div class="max-h-64 overflow-y-auto">
     <div v-for="category in tagStore.categories" :key="category" class="mb-4">
-      <div class="text-xs font-medium text-[#71717A] mb-2">{{ category }}</div>
+      <div class="text-xs font-medium text-[#8B8B9B] mb-2">{{ category }}</div>
       <div class="flex flex-wrap gap-1.5">
         <button
           v-for="tag in tagsByCategory(category)"
@@ -9,13 +9,13 @@
           class="px-2.5 py-1 rounded-full text-xs border transition-colors"
           :class="isSelected(tag.id)
             ? 'border-primary text-primary bg-primary/10'
-            : 'border-[#3F3F55] text-[#A1A1AA] hover:border-[#71717A]'"
+            : 'border-[#33334D] text-[#B8B8C4] hover:border-[#8B8B9B]'"
           @click="toggle(tag.id)"
         >
           {{ tag.name }}
         </button>
         <button
-          class="px-2.5 py-1 rounded-full text-xs border border-dashed border-[#3F3F55] text-[#71717A] hover:text-primary"
+          class="px-2.5 py-1 rounded-full text-xs border border-dashed border-[#33334D] text-[#8B8B9B] hover:text-primary"
           @click="showCreate(category)"
         >+ 新建</button>
       </div>

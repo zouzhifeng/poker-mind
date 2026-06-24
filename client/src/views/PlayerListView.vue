@@ -15,7 +15,7 @@
       />
     </div>
 
-    <div v-if="playerStore.loading" class="text-center py-10 text-[#71717A]">加载中...</div>
+    <div v-if="playerStore.loading" class="text-center py-10 text-[#8B8B9B]">加载中...</div>
 
     <template v-else-if="playerStore.list.length > 0">
       <div class="grid gap-3 md:grid-cols-2">

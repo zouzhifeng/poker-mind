@@ -1,18 +1,18 @@
 <template>
   <div>
     <div class="flex items-center justify-between mb-3">
-      <span class="text-sm font-medium text-[#A1A1AA]">自定义标签管理</span>
+      <span class="text-sm font-medium text-[#B8B8C4]">自定义标签管理</span>
       <n-button size="tiny" @click="showCreate = true">新建标签</n-button>
     </div>
 
-    <div v-if="customTags.length === 0" class="text-xs text-[#71717A]">暂无自定义标签</div>
+    <div v-if="customTags.length === 0" class="text-xs text-[#8B8B9B]">暂无自定义标签</div>
 
     <div v-else class="space-y-2">
-      <div v-for="tag in customTags" :key="tag.id" class="flex items-center justify-between bg-[#1E1E2E] rounded-lg px-3 py-2">
+      <div v-for="tag in customTags" :key="tag.id" class="flex items-center justify-between bg-[#111118] rounded-lg px-3 py-2">
         <div class="flex items-center gap-2">
           <span class="w-2.5 h-2.5 rounded-full" :style="{ background: tag.color || '#6B7280' }"></span>
           <span class="text-sm">{{ tag.name }}</span>
-          <span class="text-xs text-[#71717A]">{{ tag.category }}</span>
+          <span class="text-xs text-[#8B8B9B]">{{ tag.category }}</span>
         </div>
         <div class="flex gap-1">
           <n-button size="tiny" @click="startEdit(tag)">编辑</n-button>
