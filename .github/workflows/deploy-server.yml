@@ -44,6 +44,7 @@ jobs:
       - name: Verify server build
         run: |
           npm ci
+          npx prisma generate --schema=server/prisma/schema.prisma
           npm run build -w server
 
       - name: Create deployment archive
