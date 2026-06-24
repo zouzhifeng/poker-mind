@@ -29,8 +29,7 @@ services:
       ADMIN_INIT_PASSWORD: ${ADMIN_INIT_PASSWORD}
       PORT: "3400"
     ports:
-      - "80:3400"
-      - "3400:3400"
+      - "127.0.0.1:3400:3400"
     healthcheck:
       test:
         [
