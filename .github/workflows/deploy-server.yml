@@ -98,7 +98,7 @@ jobs:
           sudo docker compose --env-file .env -f docker-compose.server.yml up -d --build --force-recreate api
 
           for attempt in $(seq 1 30); do
-            if curl --fail --silent --show-error http://127.0.0.1/api/health; then
+            if curl --fail --silent --show-error http://127.0.0.1:3400/api/health; then
               echo
               exit 0
             fi
