@@ -61,6 +61,15 @@ jobs:
             client/package.json \
             server
 
+      - name: Build API image
+        run: |
+          docker build \
+            -f server/Dockerfile \
+            -t poker-mind-api:${{ github.sha }} \
+            -t poker-mind-api:latest \
+            .
+          docker save poker-mind-api:${{ github.sha }} poker-mind-api:latest | gzip > poker-mind-api-image.tar.gz
+
       - name: Configure SSH
         env:
           SSH_PRIVATE_KEY: ${{ secrets.SSH_PRIVATE_KEY }}
@@ -80,7 +89,8 @@ jobs:
         run: |
           scp -P "$SSH_PORT" -i ~/.ssh/id_ed25519 \
             poker-mind-deploy.tar.gz \
-            "$SSH_USER@$SSH_HOST:/tmp/poker-mind-deploy.tar.gz"
+            poker-mind-api-image.tar.gz \
+            "$SSH_USER@$SSH_HOST:/tmp/"
 
       - name: Deploy and verify
         env:
@@ -93,9 +103,10 @@ jobs:
           set -euo pipefail
 
           sudo tar -xzf /tmp/poker-mind-deploy.tar.gz -C "$DEPLOY_PATH"
+          sudo docker load -i /tmp/poker-mind-api-image.tar.gz
 
           cd "$DEPLOY_PATH"
-          sudo docker compose --env-file .env -f docker-compose.server.yml up -d --no-deps --build --force-recreate api
+          sudo docker compose --env-file .env -f docker-compose.server.yml up -d --no-deps --no-build --force-recreate api
 
           for attempt in $(seq 1 30); do
             if curl --fail --silent --show-error http://127.0.0.1:3400/api/health; then
