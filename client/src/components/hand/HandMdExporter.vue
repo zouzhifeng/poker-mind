@@ -94,7 +94,7 @@ const mdContent = computed(() => {
     const timeline = [
       ...props.streets
         .filter((action) => action.street === street)
-        .map((action) => ({ ...action, actor: '我' })),
+        .map((action) => ({ ...action, actor: 'hero' })),
       ...props.opponents
         .filter((action) => action.street === street)
         .map((action) => ({ ...action, actor: action.participantId || 'opponent' })),

@@ -1,6 +1,8 @@
 import { defineConfig } from 'vite'
 import vue from '@vitejs/plugin-vue'
 
+const apiOrigin = process.env.VITE_API_ORIGIN || 'http://49.235.191.165'
+
 export default defineConfig({
   plugins: [vue()],
   css: {
@@ -14,8 +16,9 @@ export default defineConfig({
     port: 3402,
     proxy: {
       '/api': {
-        target: 'http://localhost:3400',
+        target: apiOrigin,
         changeOrigin: true,
+        secure: false,
       },
     },
   },

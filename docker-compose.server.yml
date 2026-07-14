@@ -29,7 +29,12 @@ services:
       ADMIN_INIT_PASSWORD: ${ADMIN_INIT_PASSWORD}
       PORT: "3400"
     ports:
-      - "127.0.0.1:3400:3400"
+      # 生产 API 需要被 Cloudflare Pages Function 和 macOS 客户端直接访问。
+      # 这里把容器内的 3400 同时映射到公网 80 和 3400：
+      # - 80 对应 http://poker-api-origin.zouzhifeng.site/api/health
+      # - 3400 便于服务器维护时直接按端口排查
+      - "80:3400"
+      - "3400:3400"
     healthcheck:
       test:
         [
