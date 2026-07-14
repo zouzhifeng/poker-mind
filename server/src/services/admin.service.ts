@@ -1,7 +1,5 @@
-import { PrismaClient } from '@prisma/client'
 import bcrypt from 'bcrypt'
-
-const prisma = new PrismaClient()
+import { prisma } from '../lib/prisma'
 
 export async function listUsers(page: number, pageSize: number) {
   const [items, total] = await Promise.all([

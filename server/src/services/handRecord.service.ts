@@ -1,6 +1,4 @@
-import { PrismaClient } from '@prisma/client'
-
-const prisma = new PrismaClient()
+import { prisma } from '../lib/prisma'
 
 export async function listHandRecords(userId: string, page: number, pageSize: number) {
   const [items, total] = await Promise.all([

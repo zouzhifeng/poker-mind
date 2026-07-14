@@ -1,9 +1,7 @@
-import { PrismaClient } from '@prisma/client'
 import bcrypt from 'bcrypt'
 import jwt from 'jsonwebtoken'
 import { config } from '../config'
-
-const prisma = new PrismaClient()
+import { prisma } from '../lib/prisma'
 
 export async function login(username: string, password: string) {
   const user = await prisma.user.findUnique({ where: { username } })

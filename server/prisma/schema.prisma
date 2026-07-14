@@ -17,9 +17,9 @@ model User {
   createdAt    DateTime @default(now())
   updatedAt    DateTime @updatedAt
 
-  players   Player[]
-  tags      Tag[]
-  favorites FavoritePlayer[]
+  players     Player[]
+  tags        Tag[]
+  favorites   FavoritePlayer[]
   handRecords HandRecord[]
 
   @@map("users")
@@ -41,24 +41,29 @@ model Player {
   favoritedBy FavoritePlayer[]
 
   @@index([userId])
+  @@index([userId, updatedAt])
+  @@index([userId, style, updatedAt])
   @@index([isPublic])
+  @@index([isPublic, updatedAt])
   @@map("players")
 }
 
 model Tag {
-  id       String   @id @default(uuid())
-  userId   String?
-  name     String   @db.VarChar(100)
-  category String   @default("翻后")
-  isPreset Boolean  @default(false)
-  color    String?
+  id        String   @id @default(uuid())
+  userId    String?
+  name      String   @db.VarChar(100)
+  category  String   @default("翻后")
+  isPreset  Boolean  @default(false)
+  color     String?
   createdAt DateTime @default(now())
 
-  user    User?        @relation(fields: [userId], references: [id], onDelete: Cascade)
+  user    User?       @relation(fields: [userId], references: [id], onDelete: Cascade)
   players PlayerTag[]
 
   @@index([userId])
   @@index([isPreset])
+  @@index([userId, category])
+  @@index([isPreset, category])
   @@map("tags")
 }
 
@@ -70,6 +75,7 @@ model PlayerTag {
   tag    Tag    @relation(fields: [tagId], references: [id], onDelete: Cascade)
 
   @@id([playerId, tagId])
+  @@index([tagId])
   @@map("player_tags")
 }
 
@@ -84,81 +90,86 @@ model FavoritePlayer {
 
   @@unique([userId, playerId])
   @@index([userId])
+  @@index([userId, createdAt])
   @@map("favorite_players")
 }
 
 model HandRecord {
-  id        String   @id @default(uuid())
-  userId    String
-  hand      String   @db.VarChar(10) // "AsKh"
-  position  String   @db.VarChar(10) // "UTG" | "MP" | "HJ" | "CO" | "BTN" | "SB" | "BB"
-  tableSize Int      @default(9)
-  smallBlind String  @default("0.5") @db.VarChar(10)
-  bigBlind   String  @default("1") @db.VarChar(10)
-  hasAnte    Boolean @default(false)
-  ante       String? @db.VarChar(10)
-  heroStack  String? @db.VarChar(20)
-  flop      String?  @db.VarChar(10) // "Kd7s2c"
-  turn      String?  @db.VarChar(5)  // "9h"
-  river     String?  @db.VarChar(5)  // "Qs"
-  result    String?  // "win" | "lose" | "fold"
-  potSize   String?  @db.VarChar(20)
-  note      String?  @db.Text
-  createdAt DateTime @default(now())
+  id         String   @id @default(uuid())
+  userId     String
+  hand       String   @db.VarChar(10) // "AsKh"
+  position   String   @db.VarChar(10) // "UTG" | "MP" | "HJ" | "CO" | "BTN" | "SB" | "BB"
+  tableSize  Int      @default(9)
+  smallBlind String   @default("0.5") @db.VarChar(10)
+  bigBlind   String   @default("1") @db.VarChar(10)
+  hasAnte    Boolean  @default(false)
+  ante       String?  @db.VarChar(10)
+  heroStack  String?  @db.VarChar(20)
+  flop       String?  @db.VarChar(10) // "Kd7s2c"
+  turn       String?  @db.VarChar(5) // "9h"
+  river      String?  @db.VarChar(5) // "Qs"
+  result     String? // "win" | "lose" | "fold"
+  potSize    String?  @db.VarChar(20)
+  note       String?  @db.Text
+  createdAt  DateTime @default(now())
 
-  user      User          @relation(fields: [userId], references: [id], onDelete: Cascade)
-  streets   HandStreet[]
-  opponents HandOpponent[]
+  user         User              @relation(fields: [userId], references: [id], onDelete: Cascade)
+  streets      HandStreet[]
+  opponents    HandOpponent[]
   participants HandParticipant[]
 
   @@index([userId])
   @@index([createdAt])
+  @@index([userId, createdAt])
   @@map("hand_records")
 }
 
 model HandStreet {
-  id           String     @id @default(uuid())
+  id           String  @id @default(uuid())
   handRecordId String
-  street       String     @db.VarChar(10) // "preflop" | "flop" | "turn" | "river"
-  action       String     @db.VarChar(20) // "raise" actions are numbered from the ordered action line when displayed
-  betSize      String?    @db.VarChar(10) // "3" (in BB)
+  street       String  @db.VarChar(10) // "preflop" | "flop" | "turn" | "river"
+  action       String  @db.VarChar(20) // "raise" actions are numbered from the ordered action line when displayed
+  betSize      String? @db.VarChar(10) // "3" (in BB)
   order        Int
 
-  record       HandRecord @relation(fields: [handRecordId], references: [id], onDelete: Cascade)
+  record HandRecord @relation(fields: [handRecordId], references: [id], onDelete: Cascade)
 
   @@index([handRecordId])
+  @@index([handRecordId, order])
   @@map("hand_streets")
 }
 
 model HandOpponent {
-  id           String     @id @default(uuid())
-  handRecordId String
-  street       String     @db.VarChar(10)
-  action       String     @db.VarChar(20)
-  betSize      String?    @db.VarChar(10)
-  order        Int        @default(0)
+  id            String  @id @default(uuid())
+  handRecordId  String
+  street        String  @db.VarChar(10)
+  action        String  @db.VarChar(20)
+  betSize       String? @db.VarChar(10)
+  order         Int     @default(0)
   participantId String?
 
-  record       HandRecord @relation(fields: [handRecordId], references: [id], onDelete: Cascade)
-  participant  HandParticipant? @relation(fields: [participantId], references: [id], onDelete: SetNull)
+  record      HandRecord       @relation(fields: [handRecordId], references: [id], onDelete: Cascade)
+  participant HandParticipant? @relation(fields: [participantId], references: [id], onDelete: SetNull)
 
   @@index([handRecordId])
+  @@index([handRecordId, order])
   @@index([participantId])
   @@map("hand_opponents")
 }
 
 model HandParticipant {
-  id           String     @id
+  id           String  @id
   handRecordId String
-  label        String     @db.VarChar(50)
-  position     String     @db.VarChar(10)
-  stack        String?    @db.VarChar(20)
+  label        String  @db.VarChar(50)
+  position     String  @db.VarChar(10)
+  stack        String? @db.VarChar(20)
   order        Int
 
-  record       HandRecord     @relation(fields: [handRecordId], references: [id], onDelete: Cascade)
-  actions      HandOpponent[]
+  record  HandRecord     @relation(fields: [handRecordId], references: [id], onDelete: Cascade)
+  actions HandOpponent[]
 
-  @@index([handRecordId])
   @@unique([handRecordId, position])
+  @@index([handRecordId])
+  @@index([handRecordId, order])
   @@map("hand_participants")
 }

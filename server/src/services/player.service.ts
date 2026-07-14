@@ -1,6 +1,4 @@
-import { PrismaClient } from '@prisma/client'
-
-const prisma = new PrismaClient()
+import { prisma } from '../lib/prisma'
 
 export async function listPlayers(userId: string, page: number, pageSize: number, style?: string) {
   const where: any = { userId }

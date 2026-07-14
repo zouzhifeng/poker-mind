@@ -3,6 +3,7 @@ import cors from 'cors'
 import helmet from 'helmet'
 import morgan from 'morgan'
 import rateLimit from 'express-rate-limit'
+import compression from 'compression'
 import { errorHandler } from './middleware/errorHandler'
 import authRoutes from './routes/auth.routes'
 import playerRoutes from './routes/player.routes'
@@ -15,6 +16,7 @@ const app = express()
 
 app.use(helmet())
 app.use(cors({ origin: true, credentials: true }))
+app.use(compression())
 app.use(morgan('short'))
 app.use(express.json())
 
