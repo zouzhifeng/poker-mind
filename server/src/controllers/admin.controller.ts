@@ -1,6 +1,13 @@
 import { Response, NextFunction } from 'express'
 import * as adminService from '../services/admin.service'
-import { createUserSchema, updateUserSchema, resetPasswordSchema } from '../validators/share.validator'
+import {
+  createUserSchema,
+  updateUserSchema,
+  resetPasswordSchema,
+  createRoleSchema,
+  updateRoleSchema,
+} from '../validators/share.validator'
+import { PAGE_PERMISSIONS } from '../constants/permissions'
 import { AuthRequest } from '../middleware/auth'
 
 export async function listUsers(req: AuthRequest, res: Response, next: NextFunction) {
@@ -43,4 +50,40 @@ export async function resetPassword(req: AuthRequest, res: Response, next: NextF
     if (err.name === 'ZodError') return res.status(400).json({ error: err.errors[0].message })
     next(err)
   }
+}
+
+export async function listRoles(_req: AuthRequest, res: Response, next: NextFunction) {
+  try {
+    const roles = await adminService.listRoles()
+    res.json({ roles, pages: PAGE_PERMISSIONS })
+  } catch (err) { next(err) }
+}
+
+export async function createRole(req: AuthRequest, res: Response, next: NextFunction) {
+  try {
+    const body = createRoleSchema.parse(req.body)
+    const role = await adminService.createRole(body)
+    res.status(201).json(role)
+  } catch (err: any) {
+    if (err.name === 'ZodError') return res.status(400).json({ error: err.errors[0].message })
+    next(err)
+  }
+}
+
+export async function updateRole(req: AuthRequest, res: Response, next: NextFunction) {
+  try {
+    const body = updateRoleSchema.parse(req.body)
+    const role = await adminService.updateRole(req.params.code, body)
+    res.json(role)
+  } catch (err: any) {
+    if (err.name === 'ZodError') return res.status(400).json({ error: err.errors[0].message })
+    next(err)
+  }
+}
+
+export async function deleteRole(req: AuthRequest, res: Response, next: NextFunction) {
+  try {
+    await adminService.deleteRole(req.params.code)
+    res.status(204).send()
+  } catch (err) { next(err) }
 }

@@ -22,6 +22,24 @@ const PRESET_TAGS = [
 ]
 
 async function main() {
+  console.log('Seeding roles...')
+  const roles = [
+    { code: 'admin', name: '管理员', permissions: ['players', 'hand-records', 'battle', 'share', 'settings'], isSystem: true },
+    { code: 'vip', name: 'VIP', permissions: ['players', 'hand-records', 'battle', 'share', 'settings'], isSystem: true },
+    { code: 'user', name: '普通用户', permissions: ['hand-records', 'settings'], isSystem: true },
+  ]
+  for (const role of roles) {
+    await prisma.role.upsert({
+      where: { code: role.code },
+      update: {
+        name: role.name,
+        permissions: role.permissions,
+        isSystem: role.isSystem,
+      },
+      create: role,
+    })
+  }
+
   console.log('Seeding preset tags...')
   for (const tag of PRESET_TAGS) {
     await prisma.tag.upsert({

@@ -12,7 +12,7 @@ model User {
   username     String   @unique @db.VarChar(50)
   nickname     String   @db.VarChar(50)
   passwordHash String
-  role         String   @default("user")
+  role         String   @default("user") @db.VarChar(50)
   status       String   @default("active")
   createdAt    DateTime @default(now())
   updatedAt    DateTime @updatedAt
@@ -21,8 +21,22 @@ model User {
   tags        Tag[]
   favorites   FavoritePlayer[]
   handRecords HandRecord[]
+  roleRecord  Role             @relation(fields: [role], references: [code], onDelete: Restrict, onUpdate: Cascade)
 
   @@map("users")
+}
+
+model Role {
+  code        String   @id @db.VarChar(50)
+  name        String   @db.VarChar(50)
+  permissions String[]
+  isSystem    Boolean  @default(false)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  users User[]
+
+  @@map("roles")
 }
 
 model Player {

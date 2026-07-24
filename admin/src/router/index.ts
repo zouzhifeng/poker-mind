@@ -23,6 +23,11 @@ const router = createRouter({
       name: 'UserCreate',
       component: () => import('../views/UserCreateView.vue'),
     },
+    {
+      path: '/roles',
+      name: 'RoleList',
+      component: () => import('../views/RoleListView.vue'),
+    },
   ],
 })
 

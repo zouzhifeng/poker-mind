@@ -1,5 +1,5 @@
 <template>
-  <div class="max-w-4xl mx-auto p-4 md:p-6">
+  <div class="max-w-5xl mx-auto p-4 md:p-6">
     <div class="flex items-center justify-between mb-6">
       <h1 class="text-xl font-bold">牌谱</h1>
       <n-button type="primary" @click="$router.push('/hand-records/new')">新建牌谱</n-button>
@@ -31,6 +31,12 @@
               <div class="hidden text-xs text-[--color-text-muted] sm:block">{{ formatDate(record.createdAt) }}</div>
               <n-button
                 size="tiny"
+                secondary
+                :type="previewRecordId === record.id ? 'primary' : 'default'"
+                @click.stop="togglePreview(record.id)"
+              >{{ previewRecordId === record.id ? '收起' : '预览' }}</n-button>
+              <n-button
+                size="tiny"
                 type="primary"
                 secondary
                 class="font-medium"
@@ -44,6 +50,15 @@
               </n-popconfirm>
             </div>
           </div>
+          <HandActionPreview
+            v-if="previewRecordId === record.id"
+            class="mt-4"
+            :record="record"
+            compact
+            initially-open
+            hide-trigger
+            @close="previewRecordId = null"
+          />
         </div>
       </div>
       <div class="flex justify-center mt-6">
@@ -65,11 +80,13 @@ import { ref, onMounted } from 'vue'
 import { NButton, NPagination, NPopconfirm, useMessage } from 'naive-ui'
 import { useHandRecordStore } from '../stores/handRecord'
 import EmptyState from '../components/common/EmptyState.vue'
+import HandActionPreview from '../components/hand/HandActionPreview.vue'
 import { calculateHandPots } from '../utils/handAction'
 import type { HandRecord } from '../api/handRecord'
 
 const store = useHandRecordStore()
 const page = ref(1)
+const previewRecordId = ref<string | null>(null)
 const message = useMessage()
 
 const positionLabels: Record<string, string> = {
@@ -111,7 +128,12 @@ function formatAmount(record: HandRecord) {
 
 function loadPage(p: number) {
   page.value = p
+  previewRecordId.value = null
   store.fetchList(p)
+}
+
+function togglePreview(id: string) {
+  previewRecordId.value = previewRecordId.value === id ? null : id
 }
 
 async function removeRecord(id: string) {

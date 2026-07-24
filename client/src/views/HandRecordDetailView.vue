@@ -1,5 +1,5 @@
 <template>
-  <div class="max-w-2xl mx-auto p-4 md:p-6">
+  <div class="max-w-4xl mx-auto p-4 md:p-6">
     <div v-if="store.loading" class="text-center py-10 text-[--color-text-muted]">加载中...</div>
 
     <template v-else-if="store.current">
@@ -22,6 +22,8 @@
       <div v-if="participants.length" class="mb-4 text-sm text-[--color-text-secondary]">
         对手：<span v-for="(participant, index) in participants" :key="participant.id">{{ index ? ' · ' : '' }}{{ positionLabels[participant.position] || participant.position }}<template v-if="participant.stack">（初始后手 {{ participant.stack }} BB）</template></span>
       </div>
+
+      <HandActionPreview class="mb-4" :record="store.current" />
 
       <n-card class="mb-4">
         <div class="space-y-4">
@@ -87,6 +89,7 @@ import { useRoute, useRouter } from 'vue-router'
 import { NCard, NButton, NPopconfirm, useMessage } from 'naive-ui'
 import { useHandRecordStore } from '../stores/handRecord'
 import HandMdExporter from '../components/hand/HandMdExporter.vue'
+import HandActionPreview from '../components/hand/HandActionPreview.vue'
 import { getHandActionLabel } from '../utils/handAction'
 
 const route = useRoute()

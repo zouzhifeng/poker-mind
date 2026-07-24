@@ -192,7 +192,7 @@ function actorLabel(actor: string) {
 function formatAction(action: { action: string; betSize: string | null }, previousActions: { action: string }[]) {
   const amount = action.betSize ? ` ${action.betSize} BB` : ''
   if (action.action === 'raise' || /^\d+bet$/.test(action.action)) return `加到${amount}`
-  if (action.action === 'all-in') return `全下到${amount}`
+  if (action.action === 'all-in') return `allin${amount}`
   return `${getHandActionLabel(action.action, previousActions)}${amount}`
 }
 

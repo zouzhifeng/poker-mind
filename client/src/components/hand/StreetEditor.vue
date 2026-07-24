@@ -5,7 +5,7 @@
       <span class="text-xs text-[--color-text-muted]">按实际发生顺序记录</span>
     </div>
     <p class="mb-3 text-xs text-[--color-text-muted]">
-      示例：我过牌 → 对手下注 20 BB → 我加注 60 BB。
+      示例：我 check → 对手 bet 20 BB → 我 raise 60 BB。
     </p>
 
     <div v-if="modelValue.length" class="space-y-2">
@@ -85,12 +85,12 @@ const streetClass = computed(() => ({
 const opponents = computed(() => props.opponents || [])
 const activeOpponents = computed(() => opponents.value.filter((opponent) => !isFolded(opponent.id)))
 const actionOptions = [
-  { label: '加注', value: 'raise' },
-  { label: '跟注', value: 'call' },
-  { label: '弃牌', value: 'fold' },
-  { label: '过牌', value: 'check' },
-  { label: '下注', value: 'bet' },
-  { label: '全下', value: 'all-in' },
+  { label: 'raise', value: 'raise' },
+  { label: 'call', value: 'call' },
+  { label: 'fold', value: 'fold' },
+  { label: 'check', value: 'check' },
+  { label: 'bet', value: 'bet' },
+  { label: 'allin', value: 'all-in' },
 ]
 
 function updateItem(index: number, patch: Partial<StreetTimelineAction>) {

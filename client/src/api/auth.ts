@@ -2,7 +2,7 @@ import apiClient from './client'
 
 export interface LoginResponse {
   token: string
-  user: { id: string; username: string; nickname: string; role: string }
+  user: UserInfo
 }
 
 export interface UserInfo {
@@ -10,6 +10,8 @@ export interface UserInfo {
   username: string
   nickname: string
   role: string
+  roleName: string
+  permissions: string[]
 }
 
 export async function login(username: string, password: string): Promise<LoginResponse> {

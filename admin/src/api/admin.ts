@@ -5,8 +5,24 @@ export interface AdminUser {
   username: string
   nickname: string
   role: string
+  roleName: string
   status: string
   createdAt: string
+}
+
+export interface AdminRole {
+  code: string
+  name: string
+  permissions: string[]
+  isSystem: boolean
+  createdAt: string
+  updatedAt: string
+  _count?: { users: number }
+}
+
+export interface PagePermission {
+  code: string
+  name: string
 }
 
 export interface UserListResponse {
@@ -36,4 +52,23 @@ export async function updateUser(id: string, body: { nickname?: string; status?:
 
 export async function resetPassword(id: string, password: string): Promise<void> {
   await apiClient.post(`/admin/users/${id}/reset-password`, { password })
+}
+
+export async function fetchRoles(): Promise<{ roles: AdminRole[]; pages: PagePermission[] }> {
+  const { data } = await apiClient.get('/admin/roles')
+  return data
+}
+
+export async function createRole(body: { code: string; name: string; permissions: string[] }): Promise<AdminRole> {
+  const { data } = await apiClient.post('/admin/roles', body)
+  return data
+}
+
+export async function updateRole(code: string, body: { name?: string; permissions?: string[] }): Promise<AdminRole> {
+  const { data } = await apiClient.put(`/admin/roles/${code}`, body)
+  return data
+}
+
+export async function deleteRole(code: string): Promise<void> {
+  await apiClient.delete(`/admin/roles/${code}`)
 }

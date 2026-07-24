@@ -8,30 +8,31 @@ export interface TimelineActionLike extends HandActionLike {
 }
 
 const actionLabels: Record<string, string> = {
-  call: '跟注',
-  fold: '弃牌',
-  check: '过牌',
-  bet: '下注',
-  raise: '加注',
-  'check-raise': '过牌-加注',
-  'all-in': '全下',
+  call: 'call',
+  fold: 'fold',
+  check: 'check',
+  bet: 'bet',
+  raise: 'raise',
+  'check-raise': 'check-raise',
+  'all-in': 'allin',
+  allin: 'allin',
 }
 
 export function isAggressiveAction(action: string) {
-  return action === 'bet' || action === 'raise' || /^\d+bet$/.test(action)
+  return ['bet', 'raise', 'check-raise', 'all-in', 'allin'].includes(action) || /^\d+bet$/.test(action)
 }
 
 export function getHandActionLabel(action: string, previousActions: HandActionLike[] = []) {
   if (action === 'raise') {
     const previousAggression = previousActions.filter((item) => isAggressiveAction(item.action)).length
-    return previousAggression >= 2 ? `${previousAggression + 1}-bet` : '加注'
+    return previousAggression >= 2 ? `${previousAggression + 1}-bet` : 'raise'
   }
   if (/^\d+bet$/.test(action)) return action.replace('bet', '-bet')
   return actionLabels[action] || action
 }
 
 export function needsBetSize(action: string) {
-  return ['raise', 'bet', 'all-in'].includes(action) || /^\d+bet$/.test(action)
+  return ['raise', 'bet', 'check-raise', 'all-in', 'allin'].includes(action) || /^\d+bet$/.test(action)
 }
 
 function isSameActor(left: TimelineActionLike, right: TimelineActionLike) {

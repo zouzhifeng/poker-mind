@@ -9,6 +9,7 @@ export async function listUsers(page: number, pageSize: number) {
         username: true,
         nickname: true,
         role: true,
+        roleRecord: { select: { name: true } },
         status: true,
         createdAt: true,
       },
@@ -18,12 +19,17 @@ export async function listUsers(page: number, pageSize: number) {
     }),
     prisma.user.count(),
   ])
-  return { items, total }
+  return {
+    items: items.map(({ roleRecord, ...user }) => ({ ...user, roleName: roleRecord.name })),
+    total,
+  }
 }
 
 export async function createUser(data: { username: string; nickname: string; password: string; role: string }) {
   const existing = await prisma.user.findUnique({ where: { username: data.username } })
   if (existing) throw new Error('用户名已存在')
+  const role = await prisma.role.findUnique({ where: { code: data.role } })
+  if (!role) throw new Error('角色不存在')
 
   const passwordHash = await bcrypt.hash(data.password, 10)
   return prisma.user.create({
@@ -38,13 +44,18 @@ export async function createUser(data: { username: string; nickname: string; pas
       username: true,
       nickname: true,
       role: true,
+      roleRecord: { select: { name: true } },
       status: true,
       createdAt: true,
     },
-  })
+  }).then(({ roleRecord, ...user }) => ({ ...user, roleName: roleRecord.name }))
 }
 
 export async function updateUser(id: string, data: { nickname?: string; status?: string; role?: string }) {
+  if (data.role) {
+    const role = await prisma.role.findUnique({ where: { code: data.role } })
+    if (!role) throw new Error('角色不存在')
+  }
   return prisma.user.update({
     where: { id },
     data,
@@ -53,10 +64,11 @@ export async function updateUser(id: string, data: { nickname?: string; status?:
       username: true,
       nickname: true,
       role: true,
+      roleRecord: { select: { name: true } },
       status: true,
       createdAt: true,
     },
-  })
+  }).then(({ roleRecord, ...user }) => ({ ...user, roleName: roleRecord.name }))
 }
 
 export async function resetPassword(id: string, password: string) {
@@ -65,4 +77,32 @@ export async function resetPassword(id: string, password: string) {
     where: { id },
     data: { passwordHash },
   })
+}
+
+export async function listRoles() {
+  return prisma.role.findMany({
+    include: { _count: { select: { users: true } } },
+    orderBy: [{ isSystem: 'desc' }, { createdAt: 'asc' }],
+  })
+}
+
+export async function createRole(data: { code: string; name: string; permissions: string[] }) {
+  const existing = await prisma.role.findUnique({ where: { code: data.code } })
+  if (existing) throw new Error('角色编码已存在')
+  return prisma.role.create({ data })
+}
+
+export async function updateRole(code: string, data: { name?: string; permissions?: string[] }) {
+  return prisma.role.update({ where: { code }, data })
+}
+
+export async function deleteRole(code: string) {
+  const role = await prisma.role.findUnique({
+    where: { code },
+    include: { _count: { select: { users: true } } },
+  })
+  if (!role) throw new Error('角色不存在')
+  if (role.isSystem) throw new Error('系统预置角色不能删除')
+  if (role._count.users > 0) throw new Error('该角色仍有用户，不能删除')
+  await prisma.role.delete({ where: { code } })
 }

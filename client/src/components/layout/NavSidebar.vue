@@ -3,7 +3,7 @@
     <div class="p-4 font-bold text-lg text-primary">PokerMind</div>
     <nav class="flex-1 px-2 py-2 space-y-1">
       <router-link
-        v-for="item in navItems"
+        v-for="item in visibleNavItems"
         :key="item.path"
         :to="item.path"
         class="flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm transition-colors"
@@ -21,20 +21,23 @@
 </template>
 
 <script setup lang="ts">
+import { computed } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { useAuthStore } from '../../stores/auth'
+import type { PagePermission } from '../../constants/permissions'
 
 const route = useRoute()
 const router = useRouter()
 const authStore = useAuthStore()
 
 const navItems = [
-  { path: '/', label: '对手库', icon: '👤' },
-  { path: '/hand-records', label: '牌谱', icon: '🃏' },
-  { path: '/battle', label: '实时对战', icon: '♠' },
-  { path: '/share', label: '共享发现', icon: '🔍' },
-  { path: '/settings', label: '设置', icon: '⚙️' },
+  { path: '/', label: '对手库', icon: '👤', permission: 'players' as PagePermission },
+  { path: '/hand-records', label: '牌谱', icon: '🃏', permission: 'hand-records' as PagePermission },
+  { path: '/battle', label: '实时对战', icon: '♠', permission: 'battle' as PagePermission },
+  { path: '/share', label: '共享发现', icon: '🔍', permission: 'share' as PagePermission },
+  { path: '/settings', label: '设置', icon: '⚙️', permission: 'settings' as PagePermission },
 ]
+const visibleNavItems = computed(() => navItems.filter((item) => authStore.hasPermission(item.permission)))
 
 function isActive(path: string) {
   if (path === '/') return route.path === '/'

@@ -6,7 +6,10 @@
           <router-link to="/" class="text-sm text-gray-500 hover:text-gray-700">← 返回</router-link>
           <h1 class="text-lg font-bold">账号管理</h1>
         </div>
-        <router-link to="/users/new" class="bg-blue-600 text-white px-4 py-1.5 rounded-lg text-sm hover:bg-blue-700">创建账号</router-link>
+        <div class="flex items-center gap-3">
+          <router-link to="/roles" class="border border-purple-200 bg-purple-50 text-purple-700 px-4 py-1.5 rounded-lg text-sm hover:bg-purple-100">角色管理</router-link>
+          <router-link to="/users/new" class="bg-blue-600 text-white px-4 py-1.5 rounded-lg text-sm hover:bg-blue-700">创建账号</router-link>
+        </div>
       </div>
     </div>
     <div class="max-w-6xl mx-auto px-4 py-6">
@@ -27,9 +30,14 @@
               <td class="px-4 py-3">{{ user.username }}</td>
               <td class="px-4 py-3">{{ user.nickname }}</td>
               <td class="px-4 py-3">
-                <span class="text-xs px-2 py-0.5 rounded-full" :class="user.role === 'admin' ? 'bg-purple-100 text-purple-700' : 'bg-blue-100 text-blue-700'">
-                  {{ user.role === 'admin' ? '管理员' : '用户' }}
-                </span>
+                <select
+                  v-model="user.role"
+                  class="border border-gray-300 rounded-md px-2 py-1 text-xs bg-white disabled:bg-gray-100 disabled:text-gray-400"
+                  :disabled="user.id === currentAdminId"
+                  @change="changeRole(user)"
+                >
+                  <option v-for="role in roles" :key="role.code" :value="role.code">{{ role.name }}</option>
+                </select>
               </td>
               <td class="px-4 py-3">
                 <span class="text-xs px-2 py-0.5 rounded-full" :class="user.status === 'active' ? 'bg-green-100 text-green-700' : 'bg-red-100 text-red-700'">
@@ -72,11 +80,15 @@ import { ref, onMounted } from 'vue'
 import { useRouter } from 'vue-router'
 import * as adminApi from '../api/admin'
 import type { AdminUser } from '../api/admin'
+import type { AdminRole } from '../api/admin'
 
 const router = useRouter()
 const users = ref<AdminUser[]>([])
+const roles = ref<AdminRole[]>([])
 const resetUser = ref<AdminUser | null>(null)
 const newPassword = ref('')
+const storedAdmin = localStorage.getItem('admin_user')
+const currentAdminId = storedAdmin ? JSON.parse(storedAdmin).id as string : ''
 
 function formatDate(d: string) {
   return new Date(d).toLocaleDateString('zh-CN')
@@ -86,6 +98,11 @@ async function toggleStatus(user: AdminUser) {
   const newStatus = user.status === 'active' ? 'disabled' : 'active'
   await adminApi.updateUser(user.id, { status: newStatus })
   user.status = newStatus
+}
+
+async function changeRole(user: AdminUser) {
+  const updated = await adminApi.updateUser(user.id, { role: user.role })
+  user.roleName = updated.roleName
 }
 
 function showReset(user: AdminUser) {
@@ -102,7 +119,11 @@ async function handleReset() {
 }
 
 onMounted(async () => {
-  const result = await adminApi.fetchUsers()
-  users.value = result.items
+  const [userResult, roleResult] = await Promise.all([
+    adminApi.fetchUsers(),
+    adminApi.fetchRoles(),
+  ])
+  users.value = userResult.items
+  roles.value = roleResult.roles
 })
 </script>
