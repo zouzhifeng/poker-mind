@@ -12,6 +12,8 @@
           v-model:flop="flopCards"
           v-model:turn="turnCards"
           v-model:river="riverCards"
+          :opponents="participants"
+          @update:opponent-hand="updateOpponentHand"
         />
       </n-card>
 
@@ -39,6 +41,16 @@
             <div class="text-xs font-medium text-[--color-text-muted] mb-1">结果</div>
             <n-select v-model:value="result" :options="resultOptions" clearable placeholder="可选" />
           </div>
+        </div>
+        <div class="mt-3">
+          <div class="text-xs font-medium text-[--color-text-muted] mb-1">归属对手</div>
+          <n-select
+            v-model:value="playerId"
+            :options="playerOptions"
+            clearable
+            filterable
+            placeholder="可选：将这手牌挂载到对手库"
+          />
         </div>
         <div class="mt-3">
           <div class="text-xs font-medium text-[--color-text-muted] mb-1">我的初始后手</div>
@@ -88,6 +100,7 @@ import StreetEditor, { type StreetTimelineAction } from '../components/hand/Stre
 import HandParticipantsEditor, { type HandParticipant } from '../components/hand/HandParticipantsEditor.vue'
 import { validateHandTimelines } from '../utils/handAction'
 import { useHandRecordStore } from '../stores/handRecord'
+import * as playerApi from '../api/player'
 
 const route = useRoute()
 const router = useRouter()
@@ -110,6 +123,8 @@ const ante = ref('')
 const heroStack = ref('')
 const result = ref('')
 const note = ref('')
+const playerId = ref<string | null>(null)
+const playerOptions = ref<{ label: string; value: string }[]>([])
 const participants = ref<HandParticipant[]>([])
 
 const streets = [
@@ -169,6 +184,12 @@ function normalizePositions() {
   })
 }
 
+function updateOpponentHand(id: string, cards: string[]) {
+  participants.value = participants.value.map((participant) =>
+    participant.id === id ? { ...participant, holeCards: cards.join('') } : participant
+  )
+}
+
 function splitCards(s: string | null): string[] {
   if (!s) return []
   const parts = s.match(/.{2}/g)
@@ -176,6 +197,8 @@ function splitCards(s: string | null): string[] {
 }
 
 onMounted(async () => {
+  const { items } = await playerApi.fetchPlayers(1, 100)
+  playerOptions.value = items.map((player) => ({ label: player.name, value: player.id }))
   const record = await store.fetchById(route.params.id as string)
   if (!record) { router.push('/hand-records'); return }
 
@@ -192,8 +215,15 @@ onMounted(async () => {
   heroStack.value = record.heroStack || ''
   result.value = record.result || ''
   note.value = record.note || ''
+  playerId.value = record.playerId
 
-  participants.value = (record.participants || []).map((participant) => ({ id: participant.id, label: participant.label, position: participant.position, stack: participant.stack || '' }))
+  participants.value = (record.participants || []).map((participant) => ({
+    id: participant.id,
+    label: participant.label,
+    position: participant.position,
+    stack: participant.stack || '',
+    holeCards: participant.holeCards || '',
+  }))
   const allActions: { street: string; action: string; betSize?: string; actor: string; order: number }[] = []
 
   for (const st of record.streets) {
@@ -238,6 +268,7 @@ async function save() {
 
     await store.update(route.params.id as string, {
       hand: handCards.value.join(''),
+      playerId: playerId.value,
       position: position.value,
       tableSize: tableSize.value,
       smallBlind: smallBlind.value,

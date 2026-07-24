@@ -34,6 +34,18 @@
         :class="[{ hero: seat.id === 'hero', folded: foldedActors.has(seat.id), active: seat.id === currentAction?.actor }, `seat-${seat.slot}`]"
       >
         <span class="seat-dot">{{ seat.id === 'hero' ? '我' : seat.position }}</span>
+        <span
+          v-if="seat.holeCards.length && (seat.id === 'hero' || playbackFinished)"
+          class="seat-hole-cards"
+          :class="{ showdown: seat.id !== 'hero' }"
+        >
+          <span
+            v-for="card in seat.holeCards"
+            :key="card"
+            class="hole-card"
+            :class="cardSuitClass(card)"
+          >{{ cardDisplay(card) }}</span>
+        </span>
         <span v-if="!compact && seat.stack" class="seat-stack">{{ seat.stack }} BB</span>
         <span
           v-if="seat.id === currentAction?.actor"
@@ -135,10 +147,17 @@ const seats = computed(() => {
     id: participant.id,
     position: participant.position,
     stack: participant.stack,
+    holeCards: participant.holeCards?.match(/.{2}/g) || [],
     slot: index + 1,
   }))
   return [
-    { id: 'hero', position: props.record.position, stack: props.record.heroStack, slot: 0 },
+    {
+      id: 'hero',
+      position: props.record.position,
+      stack: props.record.heroStack,
+      holeCards: props.record.hand.match(/.{2}/g) || [],
+      slot: 0,
+    },
     ...opponents,
   ]
 })
@@ -499,6 +518,52 @@ onBeforeUnmount(clearTimer)
   font-size: 11px;
 }
 
+.seat-hole-cards {
+  position: absolute;
+  right: calc(100% + 6px);
+  top: 50%;
+  display: flex;
+  gap: 3px;
+  transform: translateY(-50%);
+  white-space: nowrap;
+}
+
+.seat-1 .seat-hole-cards,
+.seat-2 .seat-hole-cards {
+  right: auto;
+  left: calc(100% + 6px);
+}
+
+.seat-3 .seat-hole-cards {
+  right: auto;
+  top: calc(100% + 5px);
+  left: 50%;
+  transform: translateX(-50%);
+}
+
+.hole-card {
+  display: grid;
+  width: 27px;
+  height: 37px;
+  place-items: center;
+  border-radius: 5px;
+  background: #ededf2;
+  color: #111118;
+  font-size: 10px;
+  font-weight: 900;
+  box-shadow: 0 5px 12px rgb(0 0 0 / 30%);
+}
+
+.hole-card.red { color: #e11d48; }
+.seat-hole-cards.showdown .hole-card { animation: showdownCard 0.45s cubic-bezier(0.16, 1, 0.3, 1) both; }
+.seat-hole-cards.showdown .hole-card:nth-child(2) { animation-delay: 0.1s; }
+
+.compact .hole-card {
+  width: 20px;
+  height: 28px;
+  font-size: 8px;
+}
+
 .seat-action-bubble {
   position: absolute;
   z-index: 5;
@@ -796,6 +861,11 @@ onBeforeUnmount(clearTimer)
 @keyframes bubbleAtSeat {
   from { opacity: 0; scale: 0.72; }
   to { opacity: 1; scale: 1; }
+}
+
+@keyframes showdownCard {
+  from { opacity: 0; transform: translateY(8px) rotateY(90deg); }
+  to { opacity: 1; transform: translateY(0) rotateY(0); }
 }
 
 @media (max-width: 640px) {

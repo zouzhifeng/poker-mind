@@ -1,5 +1,9 @@
 <template>
-  <div class="mx-auto max-w-[1500px] p-4 md:p-6">
+  <div
+    ref="battlePage"
+    class="battle-page mx-auto max-w-[1500px] p-4 md:p-6"
+    :class="{ 'battle-page-fullscreen': isFullscreen }"
+  >
     <div class="mb-4 flex flex-wrap items-start justify-between gap-3">
       <div>
         <div class="flex items-center gap-2">
@@ -15,6 +19,10 @@
       </div>
 
       <div class="flex gap-2">
+        <n-button @click="toggleFullscreen">
+          <span class="mr-1 text-base leading-none">{{ isFullscreen ? '↙' : '⛶' }}</span>
+          {{ isFullscreen ? '退出全屏' : '全屏' }}
+        </n-button>
         <n-popconfirm @positive-click="battleStore.reset()">
           <template #trigger><n-button>重置牌桌</n-button></template>
           确定清空当前牌桌配置吗？
@@ -65,6 +73,7 @@
             @select-seat="openSeat"
             @drop-seat="dropOpponent"
             @remove-seat="removeOpponent"
+            @view-history="showOpponentHistory"
           />
 
           <div class="grid gap-3 px-1 pb-1 sm:grid-cols-3">
@@ -84,6 +93,12 @@
             </div>
           </div>
         </main>
+
+        <OpponentHandHistory
+          v-if="historyPlayer"
+          :player="historyPlayer"
+          @close="historyPlayer = null"
+        />
       </div>
     </div>
 
@@ -110,7 +125,7 @@
 </template>
 
 <script setup lang="ts">
-import { computed, ref } from 'vue'
+import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
 import { useRouter } from 'vue-router'
 import { NButton, NPopconfirm, NRadioButton, NRadioGroup, useMessage } from 'naive-ui'
 import type { Player } from '../api/player'
@@ -120,6 +135,7 @@ import OpponentPicker from '../components/battle/OpponentPicker.vue'
 import OpponentSidebar from '../components/battle/OpponentSidebar.vue'
 import PokerTable from '../components/battle/PokerTable.vue'
 import SeatActionModal from '../components/battle/SeatActionModal.vue'
+import OpponentHandHistory from '../components/battle/OpponentHandHistory.vue'
 
 const battleStore = useBattleStore()
 const router = useRouter()
@@ -130,6 +146,9 @@ const showSeatActions = ref(false)
 const showOpponentPicker = ref(false)
 const draggedPlayer = ref<Player | null>(null)
 const pendingPlayer = ref<Player | null>(null)
+const historyPlayer = ref<Player | null>(null)
+const battlePage = ref<HTMLElement | null>(null)
+const isFullscreen = ref(false)
 
 const selectedSeat = computed(() =>
   battleStore.seats.find((seat) => seat.number === selectedSeatNumber.value) || null
@@ -197,8 +216,31 @@ function clearSeat() {
 }
 
 function removeOpponent(seat: TableSeatState) {
+  if (historyPlayer.value?.id === seat.player?.id) historyPlayer.value = null
   battleStore.clearSeat(seat.number)
   message.success(`已移除座位 ${seat.number} 的对手`)
+}
+
+function showOpponentHistory(player: Player) {
+  historyPlayer.value = player
+}
+
+async function toggleFullscreen() {
+  try {
+    if (document.fullscreenElement) {
+      await document.exitFullscreen()
+    } else if (battlePage.value?.requestFullscreen) {
+      await battlePage.value.requestFullscreen()
+    } else {
+      message.warning('当前浏览器不支持全屏显示')
+    }
+  } catch {
+    message.warning('无法进入全屏，请检查浏览器权限')
+  }
+}
+
+function syncFullscreenState() {
+  isFullscreen.value = document.fullscreenElement === battlePage.value
 }
 
 function toggleBattle() {
@@ -214,12 +256,27 @@ function goCreatePlayer() {
   showOpponentPicker.value = false
   router.push('/players/new')
 }
+
+onMounted(() => document.addEventListener('fullscreenchange', syncFullscreenState))
+onBeforeUnmount(() => document.removeEventListener('fullscreenchange', syncFullscreenState))
 </script>
 
 <style scoped>
 .battle-workspace {
   display: flex;
   min-height: 690px;
+}
+
+.battle-page-fullscreen {
+  width: 100vw;
+  max-width: none;
+  height: 100vh;
+  overflow: auto;
+  background: #111118;
+}
+
+.battle-page-fullscreen .battle-workspace {
+  min-height: calc(100vh - 150px);
 }
 
 @media (max-width: 900px) {

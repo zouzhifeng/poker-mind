@@ -50,21 +50,19 @@
             @remove-card="removeCard($event, 'hand')"
             @drag-card="startDrag($event.event, $event.card)"
           />
-          <CardDropZone
-            label="翻牌"
-            target="flop"
-            :cards="flop"
-            :max-cards="3"
-            :active="activeTarget === 'flop'"
-            @activate="activeTarget = 'flop'"
-            @drop-card="moveCard($event, 'flop')"
-            @remove-card="removeCard($event, 'flop')"
-            @drag-card="startDrag($event.event, $event.card)"
-          />
-          <div class="turn-river-zones">
+          <div class="community-card-zones">
+            <CardDropZone
+              label="翻牌"
+              :cards="flop"
+              :max-cards="3"
+              :active="activeTarget === 'flop'"
+              @activate="activeTarget = 'flop'"
+              @drop-card="moveCard($event, 'flop')"
+              @remove-card="removeCard($event, 'flop')"
+              @drag-card="startDrag($event.event, $event.card)"
+            />
             <CardDropZone
               label="转牌"
-              target="turn"
               :cards="turn"
               :max-cards="1"
               :active="activeTarget === 'turn'"
@@ -75,7 +73,6 @@
             />
             <CardDropZone
               label="河牌"
-              target="river"
               :cards="river"
               :max-cards="1"
               :active="activeTarget === 'river'"
@@ -84,6 +81,26 @@
               @remove-card="removeCard($event, 'river')"
               @drag-card="startDrag($event.event, $event.card)"
             />
+          </div>
+          <div class="opponent-hand-zones">
+            <template v-if="opponents.length">
+              <CardDropZone
+                v-for="opponent in opponents"
+                :key="opponent.id"
+                :label="`对手手牌 · ${opponent.position}`"
+                :cards="cardsFromString(opponent.holeCards)"
+                :max-cards="2"
+                :active="activeTarget === opponentTarget(opponent.id)"
+                @activate="activeTarget = opponentTarget(opponent.id)"
+                @drop-card="moveCard($event, opponentTarget(opponent.id))"
+                @remove-card="removeCard($event, opponentTarget(opponent.id))"
+                @drag-card="startDrag($event.event, $event.card)"
+              />
+            </template>
+            <div v-else class="opponent-empty">
+              <strong>对手手牌</strong>
+              在下方“对局信息”配置参与对手后，可在这里放置对手手牌。
+            </div>
           </div>
         </div>
 
@@ -95,13 +112,15 @@
 <script setup lang="ts">
 import { computed, defineComponent, h, ref } from 'vue'
 
-type Target = 'hand' | 'flop' | 'turn' | 'river'
+type BoardTarget = 'hand' | 'flop' | 'turn' | 'river'
+type Target = BoardTarget | `opponent:${string}`
 
 const props = defineProps<{
   hand: string[]
   flop: string[]
   turn: string[]
   river: string[]
+  opponents: { id: string; position: string; holeCards: string }[]
 }>()
 
 const emit = defineEmits<{
@@ -109,6 +128,7 @@ const emit = defineEmits<{
   'update:flop': [cards: string[]]
   'update:turn': [cards: string[]]
   'update:river': [cards: string[]]
+  'update:opponent-hand': [id: string, cards: string[]]
 }>()
 
 const ranks = ['A', 'K', 'Q', 'J', 'T', '9', '8', '7', '6', '5', '4', '3', '2']
@@ -118,17 +138,34 @@ const suits = [
   { code: 'd', symbol: '♦', color: '#6BA5F7' },
   { code: 'c', symbol: '♣', color: '#34D399' },
 ]
-const targetLabels: Record<Target, string> = {
+const targetLabels: Record<BoardTarget, string> = {
   hand: '你的手牌',
   flop: '翻牌',
   turn: '转牌',
   river: '河牌',
 }
-const targetSizes: Record<Target, number> = { hand: 2, flop: 3, turn: 1, river: 1 }
 const activeTarget = ref<Target>('hand')
 
-const allCards = computed(() => [...props.hand, ...props.flop, ...props.turn, ...props.river])
-const activeTargetLabel = computed(() => targetLabels[activeTarget.value])
+const allCards = computed(() => [
+  ...props.hand,
+  ...props.flop,
+  ...props.turn,
+  ...props.river,
+  ...props.opponents.flatMap((opponent) => cardsFromString(opponent.holeCards)),
+])
+const allTargets = computed<Target[]>(() => [
+  'hand',
+  'flop',
+  'turn',
+  'river',
+  ...props.opponents.map((opponent) => opponentTarget(opponent.id)),
+])
+const activeTargetLabel = computed(() => {
+  if (!activeTarget.value.startsWith('opponent:')) return targetLabels[activeTarget.value as BoardTarget]
+  const id = activeTarget.value.slice('opponent:'.length)
+  const opponent = props.opponents.find((item) => item.id === id)
+  return opponent ? `${opponent.position} 的手牌` : '对手手牌'
+})
 
 const CardDropZone = defineComponent({
   props: {
@@ -140,9 +177,11 @@ const CardDropZone = defineComponent({
   emits: ['activate', 'drop-card', 'remove-card', 'drag-card'],
   setup(zoneProps, { emit }) {
     const dragOver = ref(false)
+    let dragDepth = 0
     const suitMeta = (card: string) => suits.find((suit) => suit.code === card[1]) || suits[0]
 
     function handleDrop(event: DragEvent) {
+      dragDepth = 0
       dragOver.value = false
       const card = event.dataTransfer?.getData('text/plain')
       if (card) emit('drop-card', card)
@@ -151,9 +190,16 @@ const CardDropZone = defineComponent({
     return () => h('div', {
       class: ['card-drop-zone', { 'is-active': zoneProps.active, 'is-drag-over': dragOver.value }],
       onClick: () => emit('activate'),
-      onDragenter: (event: DragEvent) => { event.preventDefault(); dragOver.value = true },
+      onDragenter: (event: DragEvent) => {
+        event.preventDefault()
+        dragDepth += 1
+        dragOver.value = true
+      },
       onDragover: (event: DragEvent) => event.preventDefault(),
-      onDragleave: () => { dragOver.value = false },
+      onDragleave: () => {
+        dragDepth = Math.max(0, dragDepth - 1)
+        if (dragDepth === 0) dragOver.value = false
+      },
       onDrop: handleDrop,
     }, [
       h('div', { class: 'zone-label' }, zoneProps.label),
@@ -181,19 +227,43 @@ function isUsed(card: string) {
   return allCards.value.includes(card)
 }
 
+function cardsFromString(cards: string) {
+  return cards.match(/.{2}/g) || []
+}
+
+function opponentTarget(id: string): Target {
+  return `opponent:${id}`
+}
+
 function getTargetCards(target: Target) {
-  return props[target]
+  if (target.startsWith('opponent:')) {
+    const id = target.slice('opponent:'.length)
+    return cardsFromString(props.opponents.find((opponent) => opponent.id === id)?.holeCards || '')
+  }
+  return props[target as BoardTarget]
 }
 
 function setTargetCards(target: Target, cards: string[]) {
-  emit(`update:${target}` as 'update:hand', cards)
+  if (target.startsWith('opponent:')) {
+    emit('update:opponent-hand', target.slice('opponent:'.length), cards)
+    return
+  }
+  if (target === 'hand') emit('update:hand', cards)
+  if (target === 'flop') emit('update:flop', cards)
+  if (target === 'turn') emit('update:turn', cards)
+  if (target === 'river') emit('update:river', cards)
+}
+
+function getTargetSize(target: Target) {
+  if (target.startsWith('opponent:')) return 2
+  return ({ hand: 2, flop: 3, turn: 1, river: 1 } as const)[target as BoardTarget]
 }
 
 function placeCard(card: string) {
   if (isUsed(card)) return
   const target = activeTarget.value
   const cards = getTargetCards(target)
-  if (cards.length >= targetSizes[target]) return
+  if (cards.length >= getTargetSize(target)) return
   setTargetCards(target, [...cards, card])
   advanceTarget(target, cards.length + 1)
 }
@@ -202,7 +272,7 @@ function moveCard(card: string, target: Target) {
   const source = (Object.keys(targetLabels) as Target[]).find((item) => getTargetCards(item).includes(card))
   if (source === target) return
   const targetCards = getTargetCards(target)
-  if (targetCards.length >= targetSizes[target]) return
+  if (targetCards.length >= getTargetSize(target)) return
   if (source) setTargetCards(source, getTargetCards(source).filter((item) => item !== card))
   setTargetCards(target, [...targetCards, card])
   activeTarget.value = target
@@ -220,10 +290,10 @@ function startDrag(event: DragEvent, card: string) {
 }
 
 function advanceTarget(target: Target, nextLength: number) {
-  if (nextLength < targetSizes[target]) return
-  const targets: Target[] = ['hand', 'flop', 'turn', 'river']
+  if (nextLength < getTargetSize(target)) return
+  const targets = allTargets.value
   const next = targets.slice(targets.indexOf(target) + 1)
-    .find((item) => getTargetCards(item).length < targetSizes[item])
+    .find((item) => getTargetCards(item).length < getTargetSize(item))
   if (next) activeTarget.value = next
 }
 
@@ -232,6 +302,7 @@ function clearAll() {
   emit('update:flop', [])
   emit('update:turn', [])
   emit('update:river', [])
+  props.opponents.forEach((opponent) => emit('update:opponent-hand', opponent.id, []))
   activeTarget.value = 'hand'
 }
 </script>
@@ -255,11 +326,14 @@ function clearAll() {
 .board-targets { padding: 20px; display: flex; flex-direction: column; justify-content: center; gap: 18px; }
 .target-intro { display: flex; align-items: center; gap: 9px; color: var(--color-text-secondary); font-size: 16px; }
 .target-dot { width: 9px; height: 9px; border-radius: 999px; background: var(--color-primary); box-shadow: 0 0 0 4px rgb(107 165 247 / 15%); }
-.all-card-zones { display: grid; grid-template-columns: 2fr 3fr 2fr; gap: 12px; }
-.turn-river-zones { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
-:deep(.card-drop-zone) { min-width: 0; border: 1px dashed var(--color-border); border-radius: 10px; padding: 13px; cursor: pointer; transition: border-color 0.15s, background-color 0.15s; }
+.all-card-zones { display: grid; grid-template-columns: minmax(180px, .85fr) minmax(390px, 1.8fr) minmax(220px, 1fr); gap: 12px; align-items: start; }
+.community-card-zones { display: grid; grid-template-columns: minmax(190px, 3fr) minmax(74px, 1fr) minmax(74px, 1fr); gap: 8px; }
+.opponent-hand-zones { display: grid; gap: 8px; min-width: 0; }
+.opponent-empty { min-height: 92px; display: flex; flex-direction: column; align-items: flex-start; justify-content: center; gap: 6px; border: 1px dashed var(--color-border); border-radius: 10px; padding: 14px; color: var(--color-text-muted); font-size: 12px; line-height: 1.6; text-align: left; }
+.opponent-empty strong { color: var(--color-text-secondary); font-size: 15px; }
+:deep(.card-drop-zone) { box-sizing: border-box; min-width: 0; overflow: hidden; contain: layout paint; border: 1px dashed var(--color-border); border-radius: 10px; outline: 0; padding: 13px; cursor: pointer; transition: border-color 0.15s, background-color 0.15s, box-shadow 0.15s; }
 :deep(.card-drop-zone:hover), :deep(.card-drop-zone.is-active) { border-color: var(--color-primary); background: rgb(107 165 247 / 6%); }
-:deep(.card-drop-zone.is-drag-over) { border-style: solid; background: rgb(107 165 247 / 15%); box-shadow: inset 0 0 0 1px rgb(107 165 247 / 30%); }
+:deep(.card-drop-zone.is-drag-over) { border-color: var(--color-primary); background: rgb(107 165 247 / 15%); box-shadow: inset 0 0 0 2px rgb(107 165 247 / 34%); }
 :deep(.zone-label) { margin-bottom: 10px; color: var(--color-text-secondary); font-size: 15px; font-weight: 700; }
 :deep(.card-slots) { display: flex; min-width: 0; gap: 8px; }
 :deep(.poker-slot) { width: 48px; height: 64px; display: flex; flex-shrink: 1; align-items: center; justify-content: center; gap: 2px; border: 1px dashed var(--color-border); border-radius: 7px; color: var(--color-text-muted); font-size: 20px; }
@@ -274,7 +348,7 @@ function clearAll() {
   .library-card { min-height: 36px; font-size: 14px; }
   .board-targets { padding: 14px; }
   .all-card-zones { grid-template-columns: 1fr; }
-  .turn-river-zones { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .community-card-zones { grid-template-columns: minmax(180px, 3fr) minmax(70px, 1fr) minmax(70px, 1fr); }
   :deep(.poker-slot) { width: 46px; height: 60px; }
 }
 </style>

@@ -35,14 +35,24 @@
           {{ getStyleLabel(seat.player.style) }}
         </div>
       </div>
-      <button
-        class="seat-remove"
-        title="移除对手"
-        aria-label="移除对手"
-        @click.stop="$emit('remove', seat)"
-      >
-        ×
-      </button>
+      <div class="seat-actions">
+        <button
+          class="seat-action seat-history"
+          title="查看历史对局"
+          :aria-label="`查看与${seat.player.name}的历史对局`"
+          @click.stop="$emit('view-history', seat.player)"
+        >
+          牌谱
+        </button>
+        <button
+          class="seat-action seat-remove"
+          title="移除对手"
+          aria-label="移除对手"
+          @click.stop="$emit('remove', seat)"
+        >
+          ×
+        </button>
+      </div>
     </template>
 
     <template v-else>
@@ -111,6 +121,7 @@ const emit = defineEmits<{
   select: []
   drop: [seat: TableSeatState, player: Player | null]
   remove: [seat: TableSeatState]
+  'view-history': [player: Player]
 }>()
 
 const dragOver = ref(false)
@@ -226,6 +237,33 @@ function rectanglesIntersect(
   z-index: 4;
 }
 
+.seat-actions {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  gap: 4px;
+}
+
+.seat-action {
+  opacity: 0;
+  transform: scale(0.8);
+  transition: opacity 0.15s, transform 0.15s, background-color 0.15s;
+}
+
+.seat-history {
+  height: 22px;
+  border-radius: 9999px;
+  padding: 0 7px;
+  background: rgb(59 130 246 / 16%);
+  color: #93c5fd;
+  font-size: 10px;
+}
+
+.seat-history:hover {
+  background: rgb(59 130 246 / 32%);
+  color: white;
+}
+
 .seat-remove {
   width: 22px;
   height: 22px;
@@ -238,13 +276,10 @@ function rectanglesIntersect(
   color: #fca5a5;
   font-size: 16px;
   line-height: 1;
-  opacity: 0;
-  transform: scale(0.8);
-  transition: opacity 0.15s, transform 0.15s, background-color 0.15s;
 }
 
-.table-seat:hover .seat-remove,
-.seat-remove:focus-visible {
+.table-seat:hover .seat-action,
+.seat-action:focus-visible {
   opacity: 1;
   transform: scale(1);
 }

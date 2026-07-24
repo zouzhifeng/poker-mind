@@ -53,6 +53,7 @@ export interface HandParticipant {
   label: string
   position: string
   stack: string
+  holeCards: string
 }
 
 const props = defineProps<{ modelValue: HandParticipant[]; heroPosition: string; tableSize: 6 | 9 }>()
@@ -69,7 +70,7 @@ function opponentAt(position: string) {
 function selectSeat(position: string) {
   if (opponentAt(position) || props.modelValue.length >= 3) return
   emit('update:modelValue', [...props.modelValue, {
-    id: crypto.randomUUID(), label: position, position, stack: '',
+    id: crypto.randomUUID(), label: position, position, stack: '', holeCards: '',
   }])
 }
 

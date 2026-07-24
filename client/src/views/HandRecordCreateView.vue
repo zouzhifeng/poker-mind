@@ -10,6 +10,8 @@
           v-model:flop="flopCards"
           v-model:turn="turnCards"
           v-model:river="riverCards"
+          :opponents="participants"
+          @update:opponent-hand="updateOpponentHand"
         />
       </n-card>
 
@@ -37,6 +39,16 @@
             <div class="text-xs font-medium text-[--color-text-muted] mb-1">结果</div>
             <n-select v-model:value="result" :options="resultOptions" clearable placeholder="可选" />
           </div>
+        </div>
+        <div class="mt-3">
+          <div class="text-xs font-medium text-[--color-text-muted] mb-1">归属对手</div>
+          <n-select
+            v-model:value="playerId"
+            :options="playerOptions"
+            clearable
+            filterable
+            placeholder="可选：将这手牌挂载到对手库"
+          />
         </div>
         <div class="mt-3">
           <div class="text-xs font-medium text-[--color-text-muted] mb-1">我的初始后手</div>
@@ -85,7 +97,7 @@
 
 <script setup lang="ts">
 import { computed, ref, reactive, watch } from 'vue'
-import { useRouter } from 'vue-router'
+import { useRoute, useRouter } from 'vue-router'
 import { NCard, NSelect, NInput, NButton, NSwitch, useMessage } from 'naive-ui'
 import HandBoardBuilder from '../components/hand/HandBoardBuilder.vue'
 import StreetPotDisplay from '../components/hand/StreetPotDisplay.vue'
@@ -93,8 +105,10 @@ import StreetEditor, { type StreetTimelineAction } from '../components/hand/Stre
 import HandParticipantsEditor, { type HandParticipant } from '../components/hand/HandParticipantsEditor.vue'
 import { validateHandTimelines } from '../utils/handAction'
 import { useHandRecordStore } from '../stores/handRecord'
+import * as playerApi from '../api/player'
 
 const router = useRouter()
+const route = useRoute()
 const store = useHandRecordStore()
 const message = useMessage()
 const saving = ref(false)
@@ -112,6 +126,8 @@ const ante = ref('')
 const heroStack = ref('')
 const result = ref('')
 const note = ref('')
+const playerId = ref<string | null>(typeof route.query.playerId === 'string' ? route.query.playerId : null)
+const playerOptions = ref<{ label: string; value: string }[]>([])
 const participants = ref<HandParticipant[]>([])
 
 const streets = [
@@ -170,6 +186,12 @@ function normalizePositions() {
   })
 }
 
+function updateOpponentHand(id: string, cards: string[]) {
+  participants.value = participants.value.map((participant) =>
+    participant.id === id ? { ...participant, holeCards: cards.join('') } : participant
+  )
+}
+
 async function save() {
   if (handCards.value.length !== 2) {
     message.warning('请选择两张手牌')
@@ -201,6 +223,7 @@ async function save() {
   try {
     const record = await store.create({
       hand: handCards.value.join(''),
+      playerId: playerId.value,
       position: position.value,
       tableSize: tableSize.value,
       smallBlind: smallBlind.value,
@@ -223,6 +246,10 @@ async function save() {
     saving.value = false
   }
 }
+
+playerApi.fetchPlayers(1, 100).then(({ items }) => {
+  playerOptions.value = items.map((player) => ({ label: player.name, value: player.id }))
+})
 
 function buildActionPayload() {
   const streetsPayload: { street: string; action: string; betSize?: string; order: number }[] = []

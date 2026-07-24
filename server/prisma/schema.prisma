@@ -53,6 +53,7 @@ model Player {
   user        User             @relation(fields: [userId], references: [id], onDelete: Cascade)
   tags        PlayerTag[]
   favoritedBy FavoritePlayer[]
+  handRecords HandRecord[]
 
   @@index([userId])
   @@index([userId, updatedAt])
@@ -111,6 +112,7 @@ model FavoritePlayer {
 model HandRecord {
   id         String   @id @default(uuid())
   userId     String
+  playerId   String?
   hand       String   @db.VarChar(10) // "AsKh"
   position   String   @db.VarChar(10) // "UTG" | "MP" | "HJ" | "CO" | "BTN" | "SB" | "BB"
   tableSize  Int      @default(9)
@@ -128,13 +130,16 @@ model HandRecord {
   createdAt  DateTime @default(now())
 
   user         User              @relation(fields: [userId], references: [id], onDelete: Cascade)
+  player       Player?           @relation(fields: [playerId], references: [id], onDelete: SetNull)
   streets      HandStreet[]
   opponents    HandOpponent[]
   participants HandParticipant[]
 
   @@index([userId])
+  @@index([playerId])
   @@index([createdAt])
   @@index([userId, createdAt])
+  @@index([userId, playerId, createdAt])
   @@map("hand_records")
 }
 
@@ -177,6 +182,7 @@ model HandParticipant {
   label        String  @db.VarChar(50)
   position     String  @db.VarChar(10)
   stack        String? @db.VarChar(20)
+  holeCards    String? @db.VarChar(10)
   order        Int
 
   record  HandRecord     @relation(fields: [handRecordId], references: [id], onDelete: Cascade)

@@ -42,22 +42,75 @@
       <n-card class="mt-4" title="标签">
         <PlayerTagCloud :player-id="playerStore.current.id" :tags="playerStore.current.tags" @update="refresh" />
       </n-card>
+
+      <n-card class="mt-4" title="关联牌谱">
+        <div v-if="handRecordsLoading" class="py-6 text-center text-xs text-[#8B8B9B]">加载中...</div>
+        <div v-else-if="handRecords.length" class="space-y-2">
+          <button
+            v-for="record in handRecords"
+            :key="record.id"
+            class="flex w-full items-center justify-between gap-3 rounded-lg border border-[#33334D] bg-[#181822] px-3 py-3 text-left hover:border-primary"
+            @click="$router.push(`/hand-records/${record.id}`)"
+          >
+            <div>
+              <div class="text-sm font-semibold">{{ formatCards(record.hand) }} · {{ record.position }}</div>
+              <div class="mt-1 text-xs text-[#8B8B9B]">{{ formatDate(record.createdAt) }}</div>
+            </div>
+            <span class="text-xs text-primary">查看 →</span>
+          </button>
+        </div>
+        <div v-else class="py-6 text-center text-xs text-[#8B8B9B]">还没有挂载到该对手的牌谱</div>
+        <div class="mt-3 flex justify-end">
+          <n-button
+            size="small"
+            type="primary"
+            secondary
+            @click="$router.push({ path: '/hand-records/new', query: { playerId: playerStore.current!.id } })"
+          >
+            新建关联牌谱
+          </n-button>
+        </div>
+      </n-card>
     </div>
   </div>
 </template>
 
 <script setup lang="ts">
-import { onMounted } from 'vue'
+import { onMounted, ref } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { NCard, NButton, NTag, NSwitch, NPopconfirm, useMessage } from 'naive-ui'
 import { usePlayerStore } from '../stores/player'
 import PlayerTagCloud from '../components/player/PlayerTagCloud.vue'
 import { getAvatarText, getStyleColor, getStyleLabel } from '../utils'
+import { fetchHandRecords, type HandRecord } from '../api/handRecord'
 
 const route = useRoute()
 const router = useRouter()
 const playerStore = usePlayerStore()
 const message = useMessage()
+const handRecords = ref<HandRecord[]>([])
+const handRecordsLoading = ref(false)
+
+async function loadHandRecords() {
+  handRecordsLoading.value = true
+  try {
+    const result = await fetchHandRecords(1, 20, route.params.id as string)
+    handRecords.value = result.items
+  } catch {
+    handRecords.value = []
+  } finally {
+    handRecordsLoading.value = false
+  }
+}
+
+function formatCards(cards: string) {
+  const suitMap: Record<string, string> = { s: '♠', h: '♥', d: '♦', c: '♣' }
+  return cards.match(/.{2}/g)?.map((card) => card[0] + (suitMap[card[1]] || card[1])).join(' ') || cards
+}
+
+function formatDate(value: string) {
+  return new Date(value).toLocaleDateString('zh-CN', { year: 'numeric', month: 'short', day: 'numeric' })
+}
 
 async function refresh() {
   await playerStore.fetchById(route.params.id as string)
@@ -76,5 +129,6 @@ async function handleDelete() {
 
 onMounted(async () => {
   await playerStore.fetchById(route.params.id as string)
+  await loadHandRecords()
 })
 </script>

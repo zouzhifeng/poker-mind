@@ -7,7 +7,8 @@ export async function list(req: AuthRequest, res: Response, next: NextFunction) 
   try {
     const page = parseInt(req.query.page as string) || 1
     const pageSize = parseInt(req.query.pageSize as string) || 20
-    const result = await handRecordService.listHandRecords(req.user!.userId, page, pageSize)
+    const playerId = typeof req.query.playerId === 'string' ? req.query.playerId : undefined
+    const result = await handRecordService.listHandRecords(req.user!.userId, page, pageSize, playerId)
     res.json(result)
   } catch (err) { next(err) }
 }

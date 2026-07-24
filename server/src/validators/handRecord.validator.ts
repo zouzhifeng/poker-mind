@@ -13,6 +13,7 @@ const participantSchema = z.object({
   label: z.string().min(1).max(50),
   position: z.enum(['UTG', 'UTG+1', 'MP', 'LJ', 'HJ', 'CO', 'BTN', 'SB', 'BB']),
   stack: z.string().max(20).optional(),
+  holeCards: z.string().max(10).optional(),
   order: z.number().int().min(1).optional(),
 })
 
@@ -25,6 +26,7 @@ const streetSchema = z.object({
 
 export const handRecordSchema = z.object({
   hand: z.string().min(2).max(10),
+  playerId: z.string().uuid().nullable().optional(),
   position: z.enum(['UTG', 'UTG+1', 'MP', 'LJ', 'HJ', 'CO', 'BTN', 'SB', 'BB']),
   tableSize: z.union([z.literal(6), z.literal(9)]).optional(),
   smallBlind: z.string().min(1).optional(),

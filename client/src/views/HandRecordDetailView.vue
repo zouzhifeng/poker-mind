@@ -18,9 +18,16 @@
         {{ store.current.tableSize }}-max · 盲注 {{ store.current.smallBlind }}/{{ store.current.bigBlind }}<span v-if="store.current.hasAnte"> · Ante {{ store.current.ante }}</span>
         <span v-if="store.current.heroStack"> · 我的初始后手 {{ store.current.heroStack }} BB</span>
       </p>
+      <button
+        v-if="store.current.player"
+        class="mb-4 rounded-full bg-primary/10 px-3 py-1 text-xs text-primary hover:bg-primary/20"
+        @click="$router.push(`/players/${store.current!.player!.id}`)"
+      >
+        归属对手 · {{ store.current.player.name }}
+      </button>
 
       <div v-if="participants.length" class="mb-4 text-sm text-[--color-text-secondary]">
-        对手：<span v-for="(participant, index) in participants" :key="participant.id">{{ index ? ' · ' : '' }}{{ positionLabels[participant.position] || participant.position }}<template v-if="participant.stack">（初始后手 {{ participant.stack }} BB）</template></span>
+        对手：<span v-for="(participant, index) in participants" :key="participant.id">{{ index ? ' · ' : '' }}{{ positionLabels[participant.position] || participant.position }}<template v-if="participant.holeCards"> {{ formatHand(participant.holeCards) }}</template><template v-if="participant.stack">（初始后手 {{ participant.stack }} BB）</template></span>
       </div>
 
       <HandActionPreview class="mb-4" :record="store.current" />

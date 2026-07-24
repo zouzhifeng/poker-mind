@@ -1,13 +1,13 @@
 // SCSS variables — WCAG AA compliant
-$color-bg: #111118;
-$color-bg-card: #1C1C28;
-$color-bg-hover: #282837;
-$color-primary: #6BA5F7;
-$color-primary-dark: #4B8EEE;
-$color-text-primary: #EDEDF2;
-$color-text-secondary: #B8B8C4;
-$color-text-muted: #8B8B9B;
-$color-border: #33334D;
+$color-bg: #0B0E18;
+$color-bg-card: #151A2A;
+$color-bg-hover: #20283C;
+$color-primary: #72A7FF;
+$color-primary-dark: #568CE8;
+$color-text-primary: #F4F7FF;
+$color-text-secondary: #C0C8DA;
+$color-text-muted: #7F8AA3;
+$color-border: #303A54;
 $color-danger: #F87171;
 $color-success: #34D399;
 $color-warning: #FBBF24;
@@ -21,7 +21,10 @@ $color-warning: #FBBF24;
 
 html, body {
   font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-  background-color: $color-bg;
+  background:
+    radial-gradient(circle at 12% 6%, rgba(54, 92, 168, 0.18), transparent 29rem),
+    radial-gradient(circle at 88% 94%, rgba(67, 56, 146, 0.15), transparent 34rem),
+    $color-bg;
   color: $color-text-primary;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
@@ -29,4 +32,107 @@ html, body {
 
 #app {
   min-height: 100vh;
+  isolation: isolate;
+}
+
+:root {
+  --color-bg: #0B0E18;
+  --color-bg-card: #151A2A;
+  --color-bg-hover: #20283C;
+  --color-primary: #72A7FF;
+  --color-primary-dark: #568CE8;
+  --color-text-primary: #F4F7FF;
+  --color-text-secondary: #C0C8DA;
+  --color-text-muted: #7F8AA3;
+  --color-border: #303A54;
+  --color-danger: #F87171;
+  --color-success: #3DD6A5;
+  --color-warning: #F7C85B;
+  --surface-glass: rgba(21, 26, 42, 0.82);
+  --shadow-card: 0 14px 38px rgba(0, 0, 0, 0.28);
+  --shadow-float: 0 22px 58px rgba(0, 0, 0, 0.42);
+}
+
+button, a, input, textarea {
+  -webkit-tap-highlight-color: transparent;
+}
+
+button, a {
+  transition: color .18s ease, background-color .18s ease, border-color .18s ease, box-shadow .18s ease, transform .18s ease;
+}
+
+button:focus-visible, a:focus-visible {
+  outline: 2px solid rgba(114, 167, 255, .9);
+  outline-offset: 2px;
+}
+
+.app-shell {
+  background:
+    radial-gradient(circle at 30% -10%, rgba(114, 167, 255, .09), transparent 35rem),
+    transparent;
+}
+
+.app-main {
+  min-width: 0;
+  position: relative;
+}
+
+.app-main::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  opacity: .28;
+  pointer-events: none;
+  background-image:
+    linear-gradient(rgba(114, 167, 255, .035) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(114, 167, 255, .035) 1px, transparent 1px);
+  background-size: 36px 36px;
+  mask-image: linear-gradient(to bottom, black, transparent 78%);
+}
+
+.app-content > * {
+  animation: pageEnter .36s cubic-bezier(.16, 1, .3, 1) both;
+}
+
+.n-card {
+  border-color: rgba(65, 78, 111, .82) !important;
+  background:
+    linear-gradient(145deg, rgba(24, 30, 49, .96), rgba(16, 21, 35, .96)) !important;
+  box-shadow: var(--shadow-card);
+}
+
+.n-card:hover {
+  border-color: rgba(91, 111, 154, .9) !important;
+}
+
+.n-button:not(.n-button--disabled):active {
+  transform: translateY(1px);
+}
+
+.n-input, .n-base-selection {
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .025), 0 5px 16px rgba(0, 0, 0, .12);
+}
+
+.n-modal, .n-popover {
+  filter: drop-shadow(0 24px 60px rgba(0, 0, 0, .38));
+}
+
+::-webkit-scrollbar { width: 9px; height: 9px; }
+::-webkit-scrollbar-track { background: rgba(7, 10, 18, .55); }
+::-webkit-scrollbar-thumb { border: 2px solid transparent; border-radius: 999px; background: #34405d; background-clip: padding-box; }
+::-webkit-scrollbar-thumb:hover { background: #4a5b81; background-clip: padding-box; }
+
+@keyframes pageEnter {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    scroll-behavior: auto !important;
+    animation-duration: .01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: .01ms !important;
+  }
 }

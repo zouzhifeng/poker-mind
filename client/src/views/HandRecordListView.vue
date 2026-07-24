@@ -21,6 +21,9 @@
               <span class="text-[--color-text-muted] text-xs ml-2">{{ positionLabels[record.position] || record.position }}</span>
               <span v-if="record.result" class="text-xs ml-2 px-1.5 py-0.5 rounded"
                 :class="resultClass(record.result)">{{ resultLabels[record.result] || record.result }}</span>
+              <span v-if="record.player" class="ml-2 rounded bg-primary/10 px-1.5 py-0.5 text-xs text-primary">
+                对手 · {{ record.player.name }}
+              </span>
               <div class="mt-1 flex items-center justify-between gap-3">
                 <div v-if="record.note" class="min-w-0 text-xs text-[--color-text-secondary] line-clamp-1">{{ record.note }}</div>
                 <div class="text-xs text-[--color-text-muted] sm:hidden">{{ formatDate(record.createdAt) }}</div>

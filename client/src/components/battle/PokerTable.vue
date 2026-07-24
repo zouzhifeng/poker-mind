@@ -21,6 +21,7 @@
       @select="$emit('select-seat', seat)"
       @drop="(droppedSeat, player) => $emit('drop-seat', droppedSeat, player)"
       @remove="$emit('remove-seat', seat)"
+      @view-history="$emit('view-history', $event)"
     />
   </div>
 </template>
@@ -41,6 +42,7 @@ defineEmits<{
   'select-seat': [seat: TableSeatState]
   'drop-seat': [seat: TableSeatState, player: Player | null]
   'remove-seat': [seat: TableSeatState]
+  'view-history': [player: Player]
 }>()
 
 const layouts: Record<TableSize, { x: number; y: number }[]> = {

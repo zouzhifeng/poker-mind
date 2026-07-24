@@ -22,12 +22,15 @@ export interface HandParticipant {
   label: string
   position: string
   stack: string | null
+  holeCards: string | null
   order: number
 }
 
 export interface HandRecord {
   id: string
   userId: string
+  playerId: string | null
+  player: { id: string; name: string } | null
   hand: string
   position: string
   tableSize: 6 | 9
@@ -55,6 +58,7 @@ export interface HandRecordListResponse {
 
 export interface CreateHandRecordData {
   hand: string
+  playerId?: string | null
   position: string
   tableSize?: 6 | 9
   smallBlind?: string
@@ -70,13 +74,13 @@ export interface CreateHandRecordData {
   note?: string
   streets?: { street: string; action: string; betSize?: string; order?: number }[]
   opponents?: { street: string; action: string; betSize?: string; order?: number; participantId?: string }[]
-  participants?: { id: string; label: string; position: string; stack?: string; order?: number }[]
+  participants?: { id: string; label: string; position: string; stack?: string; holeCards?: string; order?: number }[]
 }
 
 export type UpdateHandRecordData = CreateHandRecordData
 
-export async function fetchHandRecords(page = 1, pageSize = 20): Promise<HandRecordListResponse> {
-  const { data } = await apiClient.get('/hand-records', { params: { page, pageSize } })
+export async function fetchHandRecords(page = 1, pageSize = 20, playerId?: string): Promise<HandRecordListResponse> {
+  const { data } = await apiClient.get('/hand-records', { params: { page, pageSize, playerId } })
   return data
 }
 

@@ -9,10 +9,10 @@ export const useHandRecordStore = defineStore('handRecord', () => {
   const total = ref(0)
   const loading = ref(false)
 
-  async function fetchList(page = 1, pageSize = 20) {
+  async function fetchList(page = 1, pageSize = 20, playerId?: string) {
     loading.value = true
     try {
-      const result = await handRecordApi.fetchHandRecords(page, pageSize)
+      const result = await handRecordApi.fetchHandRecords(page, pageSize, playerId)
       list.value = result.items
       total.value = result.total
     } finally {
