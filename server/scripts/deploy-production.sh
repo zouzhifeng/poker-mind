@@ -118,7 +118,7 @@ if [[ -n "$previous_container_id" ]]; then
 fi
 
 echo "拉取不可变镜像：$NEW_IMAGE"
-timeout 20m "${compose_new[@]}" pull api
+timeout 45m "${compose_new[@]}" pull api
 
 sudo install -d -m 0700 "$BACKUP_DIR"
 backup_timestamp="$(date -u +%Y%m%dT%H%M%SZ)"

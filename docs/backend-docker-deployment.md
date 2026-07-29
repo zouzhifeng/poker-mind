@@ -211,7 +211,7 @@ sudo docker compose --env-file .env -f docker-compose.server.yml exec -T postgre
 
 - `/tmp/poker-mind-production-deploy.lock` 保证服务器同一时间只有一个发布。
 - GitHub Actions 同时使用 `production-server-deploy` 并发组对发布排队。
-- 镜像拉取最长 20 分钟，迁移和容器替换最长 5 分钟，避免 SSH
+- 镜像拉取最长 45 分钟，迁移和容器替换最长 5 分钟，避免 SSH
   断开后永久挂起。
 - 新容器健康检查失败时，脚本自动恢复上一个镜像并再次检查健康状态。
 - 数据库迁移不会自动反向回滚；生产迁移必须保持向后兼容。
