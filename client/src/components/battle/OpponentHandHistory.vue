@@ -121,8 +121,8 @@ onMounted(load)
 .history-panel {
   width: 380px;
   flex-shrink: 0;
-  border-left: 1px solid #3f3f55;
-  background: rgb(17 17 24 / 72%);
+  border-left: 1px solid var(--color-border);
+  background: rgba(15, 16, 19, .78);
 }
 
 .history-close {
@@ -136,19 +136,15 @@ onMounted(load)
   font-size: 20px;
 }
 
-.history-close:hover { background: #2a2a3e; color: white; }
 .history-list { max-height: 650px; overflow-y: auto; padding: 10px; }
-.history-card { width: 100%; overflow: hidden; border: 1px solid #33334d; border-radius: 11px; background: #1c1c28; transition: border-color .18s, background-color .18s, box-shadow .18s; }
+.history-card { width: 100%; overflow: hidden; border: 1px solid var(--color-border); border-radius: var(--radius-md); background: var(--color-bg-card); box-shadow: var(--shadow-card); transition: border-color 140ms var(--ease-out), background-color 140ms var(--ease-out), transform 140ms var(--ease-out); }
 .history-card + .history-card { margin-top: 8px; }
-.history-card:hover { border-color: #6ba5f7; background: #242438; box-shadow: 0 10px 28px rgb(0 0 0 / 20%); }
 .history-summary { display: block; width: 100%; padding: 11px 11px 8px; text-align: left; }
 .history-actions { display: flex; align-items: center; justify-content: space-between; gap: 8px; border-top: 1px solid rgb(184 184 196 / 10%); padding: 8px 11px; }
 .preview-button, .detail-button { border-radius: 7px; padding: 5px 8px; font-size: 10px; font-weight: 700; }
 .preview-button { background: rgb(107 165 247 / 13%); color: #9fc3ff; }
-.preview-button:hover { background: rgb(107 165 247 / 24%); color: white; }
 .preview-button span { margin-right: 3px; font-size: 8px; }
 .detail-button { color: #8b8b9b; }
-.detail-button:hover { background: rgb(184 184 196 / 8%); color: #ededf2; }
 .history-preview { margin: 2px 8px 9px; border-radius: 10px; }
 .result-badge { border-radius: 9999px; padding: 2px 7px; font-size: 10px; }
 .result-win { background: rgb(52 211 153 / 14%); color: #34d399; }
@@ -163,11 +159,18 @@ onMounted(load)
     width: auto;
     max-height: min(70vh, 620px);
     overflow: hidden;
-    border: 1px solid #3f3f55;
+    border: 1px solid var(--color-border-strong);
     border-radius: 12px;
-    background: #181822;
-    box-shadow: 0 22px 60px rgb(0 0 0 / 55%);
+    background: var(--color-bg-modal);
+    box-shadow: var(--shadow-overlay);
   }
   .history-list { max-height: calc(min(70vh, 620px) - 76px); }
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .history-close:hover { background: var(--color-bg-hover); color: white; }
+  .history-card:hover { border-color: var(--color-border-strong); background: var(--color-bg-hover); }
+  .preview-button:hover { background: rgb(107 165 247 / 24%); color: white; }
+  .detail-button:hover { background: rgb(184 184 196 / 8%); color: #ededf2; }
 }
 </style>

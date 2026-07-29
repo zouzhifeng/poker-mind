@@ -1,6 +1,6 @@
 <template>
   <div
-    class="table-seat absolute -translate-x-1/2 -translate-y-1/2 rounded-xl border text-left transition-all"
+    class="table-seat absolute -translate-x-1/2 -translate-y-1/2 rounded-xl border text-left"
     :class="seatClasses"
     :style="position"
     :data-seat-type="seat.type"
@@ -137,9 +137,9 @@ const position = computed<CSSProperties>(() => ({
 }))
 
 const seatClasses = computed(() => ({
-  'border-blue-400 bg-blue-500/20 shadow-lg shadow-blue-500/10': props.seat.type === 'hero',
-  'border-purple-400/60 bg-[#1C1C28] hover:border-purple-300': props.seat.type === 'opponent',
-  'border-dashed border-[#44445A] bg-[#181822] hover:border-blue-400 hover:bg-[#1C1C28]': props.seat.type === 'empty',
+  'seat-hero': props.seat.type === 'hero',
+  'seat-opponent': props.seat.type === 'opponent',
+  'seat-empty': props.seat.type === 'empty',
   'seat-drop-target': dragOver.value,
 }))
 
@@ -224,6 +224,24 @@ function rectanglesIntersect(
   align-items: center;
   gap: 8px;
   z-index: 2;
+  transition: border-color 140ms var(--ease-out), background-color 140ms var(--ease-out), box-shadow 140ms var(--ease-out), transform 140ms var(--ease-out);
+}
+
+.seat-hero {
+  border-color: rgba(124, 131, 247, .8);
+  background: rgba(124, 131, 247, .14);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, .16);
+}
+
+.seat-opponent {
+  border-color: rgba(167, 139, 250, .42);
+  background: var(--color-bg-card);
+}
+
+.seat-empty {
+  border-style: dashed;
+  border-color: var(--color-border-strong);
+  background: var(--color-bg-subtle);
 }
 
 .table-seat[data-seat-type='opponent'] {
@@ -246,8 +264,8 @@ function rectanglesIntersect(
 
 .seat-action {
   opacity: 0;
-  transform: scale(0.8);
-  transition: opacity 0.15s, transform 0.15s, background-color 0.15s;
+  transform: scale(.9);
+  transition: opacity 140ms var(--ease-out), transform 140ms var(--ease-out), background-color 140ms var(--ease-out);
 }
 
 .seat-history {
@@ -278,7 +296,6 @@ function rectanglesIntersect(
   line-height: 1;
 }
 
-.table-seat:hover .seat-action,
 .seat-action:focus-visible {
   opacity: 1;
   transform: scale(1);
@@ -337,9 +354,26 @@ function rectanglesIntersect(
   border: 1px solid rgb(139 92 246 / 55%);
   border-radius: 10px;
   padding: 12px;
-  background: rgb(30 30 46 / 97%);
-  box-shadow: 0 16px 40px rgb(0 0 0 / 42%);
+  background: rgba(24, 25, 29, .98);
+  box-shadow: var(--shadow-overlay);
   pointer-events: none;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .table-seat[data-seat-type='opponent']:hover {
+    z-index: 4;
+  }
+
+  .seat-opponent:hover,
+  .seat-empty:hover {
+    border-color: rgba(124, 131, 247, .65);
+    background: var(--color-bg-hover);
+  }
+
+  .table-seat:hover .seat-action {
+    opacity: 1;
+    transform: scale(1);
+  }
 }
 
 @media (max-width: 640px) {

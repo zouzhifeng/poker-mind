@@ -1,21 +1,35 @@
 <template>
-  <div class="max-w-6xl mx-auto p-4 md:p-6">
+  <div ref="formContainerRef" class="max-w-6xl mx-auto p-4 md:p-6">
     <button class="text-[--color-text-secondary] hover:text-[--color-text-primary] mb-4" @click="$router.back()">← 返回</button>
     <h1 class="text-xl font-bold mb-6">新建牌谱</h1>
 
     <div class="space-y-5">
-      <n-card size="small" title="手牌与公共牌">
-        <HandBoardBuilder
-          v-model:hand="handCards"
-          v-model:flop="flopCards"
-          v-model:turn="turnCards"
-          v-model:river="riverCards"
-          :opponents="participants"
-          @update:opponent-hand="updateOpponentHand"
-        />
-      </n-card>
+      <section class="validation-section" :class="{ 'is-invalid': cardsSectionInvalid }">
+        <n-card size="small" title="手牌与公共牌">
+        <div class="card-summary-layout">
+          <CardSummaryZone
+            data-validation-key="hand"
+            label="你的手牌"
+            :cards="handCards"
+            :invalid="errorKey === 'hand'"
+            placeholder="点击选择两张手牌（必选）"
+            @edit="pickerTarget = 'hand'"
+          />
+          <CardSummaryZone
+            data-validation-key="board"
+            label="公共牌"
+            :cards="boardCards"
+            :segments="boardSegments"
+            :invalid="errorKey === 'board'"
+            placeholder="点击录入公共牌（可选，最多 5 张）"
+            @edit="pickerTarget = 'board'"
+          />
+        </div>
+        </n-card>
+      </section>
 
-      <n-card size="small" title="对局信息">
+      <section class="validation-section" :class="{ 'is-invalid': gameInfoInvalid }">
+        <n-card size="small" title="对局信息">
         <div class="grid grid-cols-2 gap-3 mb-3">
           <div>
             <div class="text-xs font-medium text-[--color-text-muted] mb-1">桌型</div>
@@ -26,9 +40,9 @@
           </div>
         </div>
         <div class="grid grid-cols-3 gap-3 mb-3">
-          <div><div class="text-xs font-medium text-[--color-text-muted] mb-1">小盲</div><n-input v-model:value="smallBlind" placeholder="0.5" /></div>
-          <div><div class="text-xs font-medium text-[--color-text-muted] mb-1">大盲</div><n-input v-model:value="bigBlind" placeholder="1" /></div>
-          <div v-if="hasAnte"><div class="text-xs font-medium text-[--color-text-muted] mb-1">Ante</div><n-input v-model:value="ante" placeholder="例如 0.1" /></div>
+          <div data-validation-key="smallBlind"><div class="text-xs font-medium text-[--color-text-muted] mb-1">小盲</div><n-input v-model:value="smallBlind" :status="errorKey === 'smallBlind' ? 'error' : undefined" placeholder="0.5" /></div>
+          <div data-validation-key="bigBlind"><div class="text-xs font-medium text-[--color-text-muted] mb-1">大盲</div><n-input v-model:value="bigBlind" :status="errorKey === 'bigBlind' ? 'error' : undefined" placeholder="1" /></div>
+          <div v-if="hasAnte" data-validation-key="ante"><div class="text-xs font-medium text-[--color-text-muted] mb-1">Ante</div><n-input v-model:value="ante" :status="errorKey === 'ante' ? 'error' : undefined" placeholder="0.5" /></div>
         </div>
         <div class="grid grid-cols-2 gap-3">
           <div>
@@ -40,28 +54,28 @@
             <n-select v-model:value="result" :options="resultOptions" clearable placeholder="可选" />
           </div>
         </div>
-        <div class="mt-3">
-          <div class="text-xs font-medium text-[--color-text-muted] mb-1">归属对手</div>
-          <n-select
-            v-model:value="playerId"
-            :options="playerOptions"
-            clearable
-            filterable
-            placeholder="可选：将这手牌挂载到对手库"
-          />
-        </div>
-        <div class="mt-3">
+        <div class="mt-3" data-validation-key="heroStack">
           <div class="text-xs font-medium text-[--color-text-muted] mb-1">我的初始后手</div>
-          <n-input v-model:value="heroStack" placeholder="例如 100" size="small"><template #suffix>BB</template></n-input>
+          <n-input v-model:value="heroStack" :status="errorKey === 'heroStack' ? 'error' : undefined" placeholder="例如 100" size="small"><template #suffix>BB</template></n-input>
         </div>
-        <HandParticipantsEditor v-model="participants" :hero-position="position" :table-size="tableSize" />
-      </n-card>
+        <div data-validation-key="participants">
+          <HandParticipantsEditor v-model="participants" :hero-position="position" :table-size="tableSize" :hero-cards="handCards" :board-cards="boardCards" />
+        </div>
+        </n-card>
+      </section>
 
       <!-- 行动线 -->
-      <n-card size="small" title="行动线">
+      <section data-validation-key="actions" class="validation-section" :class="{ 'is-invalid': errorKey === 'actions' }">
+        <n-card size="small" title="行动线">
         <div class="space-y-3">
           <div v-for="street in visibleStreets" :key="street.key" class="grid gap-3 md:grid-cols-[minmax(0,1fr)_180px]">
-            <StreetEditor :street="street.key" v-model="streetTimelines[street.key]" :opponents="participants" :folded-actors="foldedActorsBeforeStreet(street.key)" />
+            <StreetEditor
+              v-model="streetTimelines[street.key]"
+              :street="street.key"
+              :opponents="participants"
+              :hero-position="position"
+              :inactive-actors="inactiveActorsBeforeStreet(street.key)"
+            />
             <StreetPotDisplay
               :street="street.key"
               :table-size="tableSize"
@@ -75,7 +89,8 @@
             />
           </div>
         </div>
-      </n-card>
+        </n-card>
+      </section>
 
       <!-- 感想 -->
       <n-card size="small" title="主观感受">
@@ -92,6 +107,28 @@
         <n-button type="primary" :loading="saving" @click="save">保存牌谱</n-button>
       </div>
     </div>
+
+    <!-- 牌面选择弹窗 -->
+    <CardPickerModal
+      :show="pickerTarget === 'hand'"
+      title="你的手牌"
+      mode="hole"
+      :max-cards="2"
+      :cards="handCards"
+      :used-cards="usedCardsForPicker('hand')"
+      @update:show="pickerTarget = null"
+      @confirm="(cards) => { handCards = cards; pickerTarget = null }"
+    />
+    <CardPickerModal
+      :show="pickerTarget === 'board'"
+      title="公共牌"
+      mode="board"
+      :max-cards="5"
+      :cards="boardCards"
+      :used-cards="usedCardsForPicker('board')"
+      @update:show="pickerTarget = null"
+      @confirm="confirmBoard"
+    />
   </div>
 </template>
 
@@ -99,11 +136,13 @@
 import { computed, ref, reactive, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { NCard, NSelect, NInput, NButton, NSwitch, useMessage } from 'naive-ui'
-import HandBoardBuilder from '../components/hand/HandBoardBuilder.vue'
+import CardSummaryZone from '../components/hand/CardSummaryZone.vue'
+import CardPickerModal from '../components/hand/CardPickerModal.vue'
 import StreetPotDisplay from '../components/hand/StreetPotDisplay.vue'
 import StreetEditor, { type StreetTimelineAction } from '../components/hand/StreetEditor.vue'
 import HandParticipantsEditor, { type HandParticipant } from '../components/hand/HandParticipantsEditor.vue'
 import { validateHandTimelines } from '../utils/handAction'
+import { useFormErrorFocus } from '../composables/useFormErrorFocus'
 import { useHandRecordStore } from '../stores/handRecord'
 import * as playerApi from '../api/player'
 
@@ -112,11 +151,11 @@ const route = useRoute()
 const store = useHandRecordStore()
 const message = useMessage()
 const saving = ref(false)
+const { formContainerRef, errorKey, focusError, clearError } = useFormErrorFocus()
 
 const handCards = ref<string[]>([])
-const flopCards = ref<string[]>([])
-const turnCards = ref<string[]>([])
-const riverCards = ref<string[]>([])
+const boardCards = ref<string[]>([])
+const pickerTarget = ref<'hand' | 'board' | null>(null)
 const position = ref('BTN')
 const tableSize = ref<6 | 9>(9)
 const smallBlind = ref('0.5')
@@ -126,9 +165,34 @@ const ante = ref('')
 const heroStack = ref('')
 const result = ref('')
 const note = ref('')
-const playerId = ref<string | null>(typeof route.query.playerId === 'string' ? route.query.playerId : null)
-const playerOptions = ref<{ label: string; value: string }[]>([])
 const participants = ref<HandParticipant[]>([])
+
+const flopCards = computed(() => boardCards.value.slice(0, 3))
+const turnCards = computed(() => boardCards.value.slice(3, 4))
+const riverCards = computed(() => boardCards.value.slice(4, 5))
+
+const boardSegments = computed(() => [
+  { label: '翻牌', cards: flopCards.value },
+  { label: '转牌', cards: turnCards.value },
+  { label: '河牌', cards: riverCards.value },
+])
+const cardsSectionInvalid = computed(() => errorKey.value === 'hand' || errorKey.value === 'board')
+const gameInfoInvalid = computed(() => ['smallBlind', 'bigBlind', 'ante', 'heroStack', 'participants'].includes(errorKey.value || ''))
+
+function usedCardsForPicker(target: 'hand' | 'board'): string[] {
+  const used: string[] = []
+  if (target !== 'hand') used.push(...handCards.value)
+  if (target !== 'board') used.push(...boardCards.value)
+  for (const p of participants.value) {
+    if (p.holeCards) used.push(...(p.holeCards.match(/.{2}/g) || []))
+  }
+  return used
+}
+
+function confirmBoard(cards: string[]) {
+  boardCards.value = cards
+  pickerTarget.value = null
+}
 
 const streets = [
   { key: 'preflop' as const },
@@ -172,6 +236,16 @@ const resultOptions = [
 const tableSizeOptions = [{ label: '6-max', value: 6 }, { label: '9-max', value: 9 }]
 
 watch(tableSize, () => normalizePositions())
+watch(hasAnte, (enabled) => {
+  if (enabled && !ante.value.trim()) ante.value = '0.5'
+})
+watch(handCards, () => clearError('hand'), { deep: true })
+watch(boardCards, () => clearError('board'), { deep: true })
+watch([smallBlind, bigBlind, ante, heroStack], () => {
+  if (['smallBlind', 'bigBlind', 'ante', 'heroStack'].includes(errorKey.value || '')) clearError()
+})
+watch(participants, () => clearError('participants'), { deep: true })
+watch(streetTimelines, () => clearError('actions'), { deep: true })
 
 function normalizePositions() {
   const allowed = tableSize.value === 6 ? sixMaxPositions : nineMaxPositions
@@ -186,44 +260,54 @@ function normalizePositions() {
   })
 }
 
-function updateOpponentHand(id: string, cards: string[]) {
-  participants.value = participants.value.map((participant) =>
-    participant.id === id ? { ...participant, holeCards: cards.join('') } : participant
-  )
-}
-
 async function save() {
+  clearError()
   if (handCards.value.length !== 2) {
-    message.warning('请选择两张手牌')
+    await showValidationError('hand', '请选择两张手牌')
     return
   }
   if (flopCards.value.length > 0 && flopCards.value.length !== 3) {
-    message.warning('翻牌需要选择三张牌')
+    await showValidationError('board', '翻牌需要选择三张牌')
     return
   }
   if (turnCards.value.length > 0 && flopCards.value.length !== 3) {
-    message.warning('请先完成三张翻牌')
+    await showValidationError('board', '请先完成三张翻牌')
     return
   }
   if (riverCards.value.length > 0 && (flopCards.value.length !== 3 || turnCards.value.length !== 1)) {
-    message.warning('请先完成翻牌和转牌')
+    await showValidationError('board', '请先完成翻牌和转牌')
+    return
+  }
+  if (!isPositiveNumber(smallBlind.value)) {
+    await showValidationError('smallBlind', '请输入有效的小盲金额')
+    return
+  }
+  if (!isPositiveNumber(bigBlind.value)) {
+    await showValidationError('bigBlind', '请输入有效的大盲金额')
+    return
+  }
+  if (hasAnte.value && !isPositiveNumber(ante.value)) {
+    await showValidationError('ante', '启用 Ante 后请输入有效金额')
+    return
+  }
+  if (heroStack.value && !isPositiveNumber(heroStack.value)) {
+    await showValidationError('heroStack', '初始后手必须是大于 0 的数字')
     return
   }
   const actionError = validateActionTimelines()
   if (actionError) {
-    message.warning(actionError)
+    await showValidationError('actions', actionError)
     return
   }
   const participantError = validateParticipants()
   if (participantError) {
-    message.warning(participantError)
+    await showValidationError('participants', participantError)
     return
   }
   saving.value = true
   try {
     const record = await store.create({
       hand: handCards.value.join(''),
-      playerId: playerId.value,
       position: position.value,
       tableSize: tableSize.value,
       smallBlind: smallBlind.value,
@@ -247,9 +331,34 @@ async function save() {
   }
 }
 
-playerApi.fetchPlayers(1, 100).then(({ items }) => {
-  playerOptions.value = items.map((player) => ({ label: player.name, value: player.id }))
-})
+function isPositiveNumber(value: string) {
+  const parsed = Number(value)
+  return value.trim() !== '' && Number.isFinite(parsed) && parsed > 0
+}
+
+async function showValidationError(key: string, text: string) {
+  message.warning(text)
+  await focusError(key)
+}
+
+// 从对手详情页跳入时（?playerId=xxx），自动将该对手添加为参与对手
+if (typeof route.query.playerId === 'string') {
+  const presetPlayerId = route.query.playerId
+  playerApi.fetchPlayer(presetPlayerId).then((player) => {
+    if (participants.value.length >= 3) return
+    const usedPositions = new Set([position.value, ...participants.value.map((p) => p.position)])
+    const available = positionOptions.value.find((opt) => !usedPositions.has(opt.value))
+    if (!available) return
+    participants.value.push({
+      id: crypto.randomUUID(),
+      playerId: player.id,
+      label: player.name,
+      position: available.value,
+      stack: '',
+      holeCards: '',
+    })
+  }).catch(() => {})
+}
 
 function buildActionPayload() {
   const streetsPayload: { street: string; action: string; betSize?: string; order: number }[] = []
@@ -273,15 +382,15 @@ function validateActionTimelines() {
   return validateHandTimelines(streetTimelines)
 }
 
-function foldedActorsBeforeStreet(street: string) {
-  const folded = new Set<string>()
+function inactiveActorsBeforeStreet(street: string) {
+  const inactive = new Set<string>()
   for (const key of ['preflop', 'flop', 'turn', 'river']) {
     if (key === street) break
     streetTimelines[key].forEach((action) => {
-      if (action.action === 'fold') folded.add(action.actor)
+      if (['fold', 'all-in', 'allin'].includes(action.action)) inactive.add(action.actor)
     })
   }
-  return [...folded]
+  return [...inactive]
 }
 
 function validateParticipants() {
@@ -299,3 +408,27 @@ function validateParticipants() {
   return null
 }
 </script>
+
+<style scoped>
+.card-summary-layout {
+  display: grid;
+  grid-template-columns: minmax(280px, 360px) minmax(360px, 520px);
+  justify-content: start;
+  gap: 12px;
+}
+
+.validation-section {
+  border-radius: 11px;
+  transition: box-shadow 140ms var(--ease-out);
+}
+
+.validation-section.is-invalid {
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--color-danger) 72%, transparent);
+}
+
+@media (max-width: 900px) {
+  .card-summary-layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+</style>

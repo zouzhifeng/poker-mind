@@ -54,6 +54,7 @@ model Player {
   tags        PlayerTag[]
   favoritedBy FavoritePlayer[]
   handRecords HandRecord[]
+  handParticipants HandParticipant[]
 
   @@index([userId])
   @@index([userId, updatedAt])
@@ -179,6 +180,7 @@ model HandOpponent {
 model HandParticipant {
   id           String  @id
   handRecordId String
+  playerId     String?
   label        String  @db.VarChar(50)
   position     String  @db.VarChar(10)
   stack        String? @db.VarChar(20)
@@ -186,10 +188,12 @@ model HandParticipant {
   order        Int
 
   record  HandRecord     @relation(fields: [handRecordId], references: [id], onDelete: Cascade)
+  player  Player?        @relation(fields: [playerId], references: [id], onDelete: SetNull)
   actions HandOpponent[]
 
   @@unique([handRecordId, position])
   @@index([handRecordId])
   @@index([handRecordId, order])
+  @@index([playerId])
   @@map("hand_participants")
 }

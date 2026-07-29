@@ -1,6 +1,6 @@
 <template>
   <div
-    class="bg-[#1C1C28] rounded-lg p-4 cursor-pointer hover:bg-[#282837] transition-colors border border-[#33334D]"
+    class="entity-card"
     @click="$emit('click')"
   >
     <div class="flex items-center gap-3">
@@ -16,7 +16,7 @@
           <div class="text-xs text-[#8B8B9B]">{{ player.tags.length }} 个标签</div>
         </div>
       </div>
-      <span class="text-[#8B8B9B]">›</span>
+      <ChevronRight class="entity-card__arrow" :size="16" aria-hidden="true" />
     </div>
   </div>
 </template>
@@ -24,7 +24,42 @@
 <script setup lang="ts">
 import type { Player } from '../../api/player'
 import { getAvatarText, getStyleColor, getStyleLabel } from '../../utils'
+import { ChevronRight } from 'lucide-vue-next'
 
 defineProps<{ player: Player }>()
 defineEmits<{ click: [] }>()
 </script>
+
+<style scoped>
+.entity-card {
+  cursor: pointer;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  padding: 14px;
+  background: var(--color-bg-card);
+  box-shadow: var(--shadow-card);
+  transition: border-color 140ms var(--ease-out), background-color 140ms var(--ease-out), transform 140ms var(--ease-out);
+}
+
+.entity-card:active {
+  transform: scale(.985);
+}
+
+.entity-card__arrow {
+  flex: none;
+  color: var(--color-text-muted);
+  transition: color 140ms var(--ease-out), transform 140ms var(--ease-out);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .entity-card:hover {
+    border-color: var(--color-border-strong);
+    background: var(--color-bg-hover);
+  }
+
+  .entity-card:hover .entity-card__arrow {
+    color: var(--color-text-secondary);
+    transform: translateX(2px);
+  }
+}
+</style>

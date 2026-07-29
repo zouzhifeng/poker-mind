@@ -47,6 +47,7 @@
           >{{ cardDisplay(card) }}</span>
         </span>
         <span v-if="!compact && seat.stack" class="seat-stack">{{ seat.stack }} BB</span>
+        <span v-if="allInActors.has(seat.id)" class="seat-status">ALL-IN</span>
         <span
           v-if="seat.id === currentAction?.actor"
           :key="currentIndex"
@@ -65,6 +66,10 @@
         <div class="pot">
           <span class="chip" />
           <span>{{ potAmount }} BB</span>
+        </div>
+        <div v-if="showdownReached" class="showdown-result" :class="`result-${record.result || 'unknown'}`">
+          <span>牌局结果</span>
+          <strong>{{ resultLabel }}</strong>
         </div>
       </div>
 
@@ -173,6 +178,8 @@ const timeline = computed<PreviewAction[]>(() => streetOrder.flatMap((street) =>
 
 const currentAction = computed(() => timeline.value[currentIndex.value])
 const playbackFinished = computed(() => Boolean(timeline.value.length) && currentIndex.value >= timeline.value.length - 1)
+const hasAllIn = computed(() => timeline.value.some((action) => ['all-in', 'allin'].includes(action.action)))
+const showdownReached = computed(() => playbackFinished.value && hasAllIn.value)
 const actionDelay = computed(() => (props.compact ? 1800 : 2200) / speed.value)
 const currentStreetLabel = computed(() => currentAction.value ? streetLabels[currentAction.value.street] : 'Ready')
 const playbackButtonLabel = computed(() => {
@@ -194,10 +201,17 @@ const visibleCards = computed(() => {
     ...(props.record.turn ? [props.record.turn] : []),
     ...(props.record.river ? [props.record.river] : []),
   ]
+  if (showdownReached.value) return allCards
   if (!currentAction.value) return []
   const countByStreet: Record<StreetKey, number> = { preflop: 0, flop: 3, turn: 4, river: 5 }
   return allCards.slice(0, countByStreet[currentAction.value.street])
 })
+
+const resultLabel = computed(() => ({
+  win: '胜出',
+  lose: '落败',
+  fold: '弃牌',
+}[props.record.result || ''] || '未记录'))
 
 const emptyCardCount = computed(() => Math.max(0, 5 - visibleCards.value.length))
 
@@ -207,6 +221,14 @@ const foldedActors = computed(() => {
     if (action.action === 'fold') folded.add(action.actor)
   })
   return folded
+})
+
+const allInActors = computed(() => {
+  const actors = new Set<string>()
+  timeline.value.slice(0, Math.max(0, currentIndex.value + 1)).forEach((action) => {
+    if (['all-in', 'allin'].includes(action.action)) actors.add(action.actor)
+  })
+  return actors
 })
 
 const potAmount = computed(() => {
@@ -430,15 +452,15 @@ onBeforeUnmount(clearTimer)
   color: var(--color-text-muted);
   font-size: 10px;
   font-weight: 700;
-  transition: border-color 0.2s ease, background 0.2s ease, color 0.2s ease, box-shadow 0.2s ease;
+  transition: border-color 140ms var(--ease-out), background-color 140ms var(--ease-out), color 140ms var(--ease-out);
 }
 
 .speed-control button.active {
-  border-color: #93c5fd;
-  background: linear-gradient(135deg, #2563eb, #60a5fa);
+  border-color: rgba(124, 131, 247, .8);
+  background: #666dd9;
   color: white;
   font-weight: 900;
-  box-shadow: 0 0 0 1px rgba(96, 165, 250, 0.25), 0 0 14px rgba(59, 130, 246, 0.55);
+  box-shadow: 0 1px 4px rgba(0, 0, 0, .22);
 }
 
 .speed-control button:not(.active):hover {
@@ -490,7 +512,7 @@ onBeforeUnmount(clearTimer)
   justify-items: center;
   gap: 3px;
   transform: translate(-50%, -50%);
-  transition: opacity 0.25s ease, filter 0.25s ease, scale 0.25s ease;
+  transition: opacity 180ms var(--ease-out), filter 180ms var(--ease-out), transform 180ms var(--ease-out);
 }
 
 .seat-dot {
@@ -516,6 +538,17 @@ onBeforeUnmount(clearTimer)
 .seat-stack {
   color: var(--color-text-muted);
   font-size: 11px;
+}
+
+.seat-status {
+  border: 1px solid color-mix(in srgb, var(--color-warning) 42%, transparent);
+  border-radius: 999px;
+  padding: 1px 5px;
+  background: color-mix(in srgb, var(--color-warning) 9%, transparent);
+  color: var(--color-warning);
+  font-size: 8px;
+  font-weight: 800;
+  letter-spacing: .04em;
 }
 
 .seat-hole-cards {
@@ -555,8 +588,8 @@ onBeforeUnmount(clearTimer)
 }
 
 .hole-card.red { color: #e11d48; }
-.seat-hole-cards.showdown .hole-card { animation: showdownCard 0.45s cubic-bezier(0.16, 1, 0.3, 1) both; }
-.seat-hole-cards.showdown .hole-card:nth-child(2) { animation-delay: 0.1s; }
+.seat-hole-cards.showdown .hole-card { animation: showdownCard 240ms var(--ease-out) both; }
+.seat-hole-cards.showdown .hole-card:nth-child(2) { animation-delay: 45ms; }
 
 .compact .hole-card {
   width: 20px;
@@ -582,7 +615,7 @@ onBeforeUnmount(clearTimer)
   box-shadow: 0 0 20px rgba(107, 165, 247, 0.36), 0 8px 20px rgba(0, 0, 0, 0.32);
   pointer-events: none;
   transform-origin: left center;
-  animation: bubbleAtSeat 0.38s cubic-bezier(0.16, 1, 0.3, 1) both;
+  animation: bubbleAtSeat 180ms var(--ease-out) both;
 }
 
 .seat-action-bubble::before {
@@ -646,11 +679,12 @@ onBeforeUnmount(clearTimer)
 
 .seat.active {
   filter: drop-shadow(0 0 12px rgba(107, 165, 247, 0.75));
-  scale: 1.08;
+  transform: translate(-50%, -50%) scale(1.04);
 }
 
 .seat.active .seat-dot {
-  animation: seatPulse 0.9s ease-in-out infinite alternate;
+  border-color: rgba(124, 131, 247, .92);
+  box-shadow: 0 0 0 3px rgba(124, 131, 247, .14), 0 8px 18px rgba(0, 0, 0, .28);
 }
 
 .seat.folded {
@@ -692,7 +726,7 @@ onBeforeUnmount(clearTimer)
   font-size: 13px;
   font-weight: 900;
   box-shadow: 0 8px 16px rgba(0, 0, 0, 0.28);
-  animation: cardIn 0.55s ease both;
+  animation: cardIn 220ms var(--ease-out) both;
 }
 
 .compact .card {
@@ -722,6 +756,41 @@ onBeforeUnmount(clearTimer)
   color: var(--color-text-primary);
   font-size: 12px;
   font-weight: 800;
+}
+
+.showdown-result {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  border: 1px solid var(--color-border);
+  border-radius: 999px;
+  padding: 4px 9px;
+  background: rgba(17, 17, 24, .82);
+  color: var(--color-text-muted);
+  font-size: 10px;
+}
+
+.showdown-result strong {
+  color: var(--color-text-primary);
+  font-weight: 800;
+}
+
+.showdown-result.result-win {
+  border-color: color-mix(in srgb, var(--color-success) 42%, transparent);
+}
+
+.showdown-result.result-win strong {
+  color: var(--color-success);
+}
+
+.showdown-result.result-lose,
+.showdown-result.result-fold {
+  border-color: color-mix(in srgb, var(--color-danger) 36%, transparent);
+}
+
+.showdown-result.result-lose strong,
+.showdown-result.result-fold strong {
+  color: var(--color-danger);
 }
 
 .chip {
@@ -768,7 +837,7 @@ onBeforeUnmount(clearTimer)
   overflow: hidden;
   border: 1px solid rgba(184, 184, 196, 0.18);
   border-radius: 999px;
-  transition: opacity 0.3s ease, transform 0.3s ease, border-color 0.3s ease;
+  transition: opacity 180ms var(--ease-out), transform 180ms var(--ease-out), border-color 180ms var(--ease-out);
 }
 
 .rail-dot {
@@ -825,7 +894,7 @@ onBeforeUnmount(clearTimer)
   border-color: var(--preview-primary);
   transform: translateY(-2px);
   box-shadow: 0 0 15px rgba(107, 165, 247, 0.3);
-  animation: railPulse 1.25s ease infinite;
+  box-shadow: 0 0 0 2px rgba(124, 131, 247, .12);
 }
 
 .rail-item.active .rail-dot {
@@ -843,28 +912,18 @@ onBeforeUnmount(clearTimer)
   font-size: 12px;
 }
 
-@keyframes seatPulse {
-  from { box-shadow: 0 0 0 rgba(107, 165, 247, 0), 0 8px 18px rgba(0, 0, 0, 0.28); }
-  to { box-shadow: 0 0 22px rgba(107, 165, 247, 0.72), 0 8px 18px rgba(0, 0, 0, 0.28); }
-}
-
-@keyframes railPulse {
-  0%, 100% { transform: translateY(-2px) scale(1); }
-  50% { transform: translateY(-2px) scale(1.04); }
-}
-
 @keyframes cardIn {
-  from { opacity: 0; transform: translateY(8px) rotate(-4deg); }
+  from { opacity: 0; transform: translateY(5px) rotate(-2deg); }
   to { opacity: 1; transform: translateY(0) rotate(0); }
 }
 
 @keyframes bubbleAtSeat {
-  from { opacity: 0; scale: 0.72; }
-  to { opacity: 1; scale: 1; }
+  from { opacity: 0; transform: scale(.9); }
+  to { opacity: 1; transform: scale(1); }
 }
 
 @keyframes showdownCard {
-  from { opacity: 0; transform: translateY(8px) rotateY(90deg); }
+  from { opacity: 0; transform: translateY(5px) rotateY(70deg); }
   to { opacity: 1; transform: translateY(0) rotateY(0); }
 }
 

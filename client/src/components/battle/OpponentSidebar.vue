@@ -105,9 +105,9 @@ onMounted(async () => {
 .opponent-sidebar {
   width: 196px;
   flex-shrink: 0;
-  border-right: 1px solid #3f3f55;
+  border-right: 1px solid var(--color-border);
   padding: 16px 12px;
-  background: rgb(30 30 46 / 55%);
+  background: rgba(21, 22, 25, .72);
 }
 
 .opponent-list {
@@ -126,19 +126,18 @@ onMounted(async () => {
   display: flex;
   align-items: center;
   gap: 8px;
-  border: 1px solid #3f3f55;
+  border: 1px solid var(--color-border);
   border-radius: 8px;
   padding: 8px;
-  background: #2a2a3e;
+  background: var(--color-bg-card);
   text-align: left;
   cursor: grab;
-  transition: border-color 0.15s, background-color 0.15s, transform 0.15s;
+  transition: border-color 140ms var(--ease-out), background-color 140ms var(--ease-out), transform 140ms var(--ease-out);
 }
 
-.opponent-card:hover,
 .opponent-card-selected {
-  border-color: #3b82f6;
-  background: #30304a;
+  border-color: rgba(124, 131, 247, .7);
+  background: rgba(124, 131, 247, .08);
 }
 
 .opponent-card-selected {
@@ -160,7 +159,7 @@ onMounted(async () => {
   .opponent-sidebar {
     width: 100%;
     border-right: 0;
-    border-bottom: 1px solid #3f3f55;
+    border-bottom: 1px solid var(--color-border);
     padding: 12px;
   }
 
@@ -174,6 +173,13 @@ onMounted(async () => {
   .opponent-card {
     width: 150px;
     flex-shrink: 0;
+  }
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .opponent-card:hover {
+    border-color: var(--color-border-strong);
+    background: var(--color-bg-hover);
   }
 }
 </style>

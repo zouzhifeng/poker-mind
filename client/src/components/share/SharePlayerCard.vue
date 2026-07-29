@@ -1,5 +1,5 @@
 <template>
-  <div class="bg-[#1C1C28] rounded-lg p-4 border border-[#33334D] cursor-pointer hover:bg-[#282837] transition-colors" @click="$emit('click')">
+  <div class="entity-card" @click="$emit('click')">
     <div class="flex items-center gap-3">
       <div class="w-10 h-10 rounded-full bg-primary/20 flex items-center justify-center text-lg font-bold text-primary flex-shrink-0">
         {{ getAvatarText(player.name) }}
@@ -39,3 +39,26 @@ function handleToggle() {
   }
 }
 </script>
+
+<style scoped>
+.entity-card {
+  cursor: pointer;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  padding: 14px;
+  background: var(--color-bg-card);
+  box-shadow: var(--shadow-card);
+  transition: border-color 140ms var(--ease-out), background-color 140ms var(--ease-out), transform 140ms var(--ease-out);
+}
+
+.entity-card:active {
+  transform: scale(.985);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .entity-card:hover {
+    border-color: var(--color-border-strong);
+    background: var(--color-bg-hover);
+  }
+}
+</style>

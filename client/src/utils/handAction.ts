@@ -42,12 +42,13 @@ function isSameActor(left: TimelineActionLike, right: TimelineActionLike) {
 export function validateHandTimelines(timelines: Record<string, TimelineActionLike[]>) {
   const streetLabels: Record<string, string> = { preflop: '翻前', flop: '翻牌', turn: '转牌', river: '河牌' }
 
-  const foldedActors = new Set<string>()
+  const inactiveActors = new Set<string>()
   for (const street of ['preflop', 'flop', 'turn', 'river']) {
     const timeline = timelines[street] || []
     for (const [index, item] of timeline.entries()) {
       const prefix = `${streetLabels[street] || street}第 ${index + 1} 个动作`
-      if (foldedActors.has(item.actor)) return `${prefix}中的玩家此前已弃牌，不能继续行动`
+      if (inactiveActors.has(item.actor)) return `${prefix}中的玩家此前已弃牌或全下，不能继续行动`
+      if (!item.action) return `${prefix}请选择动作`
       if (needsBetSize(item.action) && !item.betSize.trim()) return `${prefix}请填写注码`
 
       const previous = timeline[index - 1]
@@ -61,7 +62,7 @@ export function validateHandTimelines(timelines: Record<string, TimelineActionLi
           .some((previousAction) => !isSameActor(previousAction, item) && isAggressiveAction(previousAction.action))
         if (!hasOpponentBet) return `${prefix}前缺少其他玩家的下注或加注`
       }
-      if (item.action === 'fold') foldedActors.add(item.actor)
+      if (['fold', 'all-in', 'allin'].includes(item.action)) inactiveActors.add(item.actor)
     }
   }
   return null

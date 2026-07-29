@@ -33,9 +33,9 @@
       </div>
     </div>
 
-    <div class="overflow-hidden rounded-xl border border-[#33334D] bg-[#181822]">
-      <div class="flex items-center justify-between gap-3 border-b border-[#33334D] px-3 py-3 md:px-5">
-        <div class="text-sm font-medium text-[#B8B8C4]">牌桌人数</div>
+    <div class="battle-surface overflow-hidden rounded-xl">
+      <div class="battle-surface__toolbar flex items-center justify-between gap-3 px-3 py-3 md:px-5">
+        <div class="text-sm font-medium text-[--color-text-secondary]">牌桌人数</div>
         <n-radio-group
           :value="battleStore.tableSize"
           size="small"
@@ -77,17 +77,17 @@
           />
 
           <div class="grid gap-3 px-1 pb-1 sm:grid-cols-3">
-            <div class="rounded-lg border border-[#33334D] bg-[#111118]/50 p-3">
+            <div class="battle-stat rounded-lg p-3">
               <div class="text-xs text-[#8B8B9B]">我的位置</div>
               <div class="mt-1 text-sm font-semibold">
                 {{ battleStore.heroSeat ? `座位 ${battleStore.heroSeat.number}` : '尚未选择' }}
               </div>
             </div>
-            <div class="rounded-lg border border-[#33334D] bg-[#111118]/50 p-3">
+            <div class="battle-stat rounded-lg p-3">
               <div class="text-xs text-[#8B8B9B]">已安排对手</div>
               <div class="mt-1 text-sm font-semibold">{{ battleStore.seatedOpponentIds.length }} 人</div>
             </div>
-            <div class="rounded-lg border border-[#33334D] bg-[#111118]/50 p-3">
+            <div class="battle-stat rounded-lg p-3">
               <div class="text-xs text-[#8B8B9B]">空余座位</div>
               <div class="mt-1 text-sm font-semibold">{{ emptySeatCount }} 个</div>
             </div>
@@ -267,12 +267,27 @@ onBeforeUnmount(() => document.removeEventListener('fullscreenchange', syncFulls
   min-height: 690px;
 }
 
+.battle-surface {
+  border: 1px solid var(--color-border);
+  background: var(--color-bg-card);
+  box-shadow: var(--shadow-card);
+}
+
+.battle-surface__toolbar {
+  border-bottom: 1px solid var(--color-border);
+}
+
+.battle-stat {
+  border: 1px solid var(--color-border);
+  background: rgba(255, 255, 255, .018);
+}
+
 .battle-page-fullscreen {
   width: 100vw;
   max-width: none;
   height: 100vh;
   overflow: auto;
-  background: #111118;
+  background: var(--color-bg-body);
 }
 
 .battle-page-fullscreen .battle-workspace {

@@ -10,6 +10,7 @@ const opponentSchema = z.object({
 
 const participantSchema = z.object({
   id: z.string().min(1),
+  playerId: z.string().uuid().nullable().optional(),
   label: z.string().min(1).max(50),
   position: z.enum(['UTG', 'UTG+1', 'MP', 'LJ', 'HJ', 'CO', 'BTN', 'SB', 'BB']),
   stack: z.string().max(20).optional(),

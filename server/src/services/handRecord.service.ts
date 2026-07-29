@@ -9,11 +9,13 @@ async function ensureOwnedPlayer(userId: string, playerId?: string | null) {
 }
 
 export async function listHandRecords(userId: string, page: number, pageSize: number, playerId?: string) {
-  const where = { userId, ...(playerId ? { playerId } : {}) }
+  const where = playerId
+    ? { userId, OR: [{ playerId }, { participants: { some: { playerId } } }] }
+    : { userId }
   const [items, total] = await Promise.all([
     prisma.handRecord.findMany({
       where,
-      include: { player: { select: playerSelect }, streets: { orderBy: { order: 'asc' } }, opponents: { orderBy: { order: 'asc' } }, participants: { orderBy: { order: 'asc' } } },
+      include: { player: { select: playerSelect }, streets: { orderBy: { order: 'asc' } }, opponents: { orderBy: { order: 'asc' } }, participants: { orderBy: { order: 'asc' }, include: { player: { select: { id: true, name: true } } } } },
       orderBy: { createdAt: 'desc' },
       skip: (page - 1) * pageSize,
       take: pageSize,
@@ -29,7 +31,7 @@ export async function getHandRecord(userId: string, id: string) {
     include: {
       streets: { orderBy: { order: 'asc' } },
       opponents: { orderBy: { order: 'asc' } },
-      participants: { orderBy: { order: 'asc' } },
+      participants: { orderBy: { order: 'asc' }, include: { player: { select: { id: true, name: true } } } },
       player: { select: playerSelect },
     },
   })
@@ -55,7 +57,7 @@ export async function createHandRecord(userId: string, data: {
   note?: string
   streets?: { street: string; action: string; betSize?: string; order?: number }[]
   opponents?: { street: string; action: string; betSize?: string; order?: number; participantId?: string }[]
-  participants?: { id: string; label: string; position: string; stack?: string; holeCards?: string; order?: number }[]
+  participants?: { id: string; playerId?: string | null; label: string; position: string; stack?: string; holeCards?: string; order?: number }[]
 }) {
   await ensureOwnedPlayer(userId, data.playerId)
   const record = await prisma.handRecord.create({
@@ -89,7 +91,7 @@ export async function createHandRecord(userId: string, data: {
     include: {
       streets: { orderBy: { order: 'asc' } },
       opponents: { orderBy: { order: 'asc' } },
-      participants: { orderBy: { order: 'asc' } },
+      participants: { orderBy: { order: 'asc' }, include: { player: { select: { id: true, name: true } } } },
       player: { select: playerSelect },
     },
   })
@@ -114,7 +116,7 @@ export async function updateHandRecord(userId: string, id: string, data: {
   note?: string
   streets?: { street: string; action: string; betSize?: string; order?: number }[]
   opponents?: { street: string; action: string; betSize?: string; order?: number; participantId?: string }[]
-  participants?: { id: string; label: string; position: string; stack?: string; holeCards?: string; order?: number }[]
+  participants?: { id: string; playerId?: string | null; label: string; position: string; stack?: string; holeCards?: string; order?: number }[]
 }) {
   const existing = await prisma.handRecord.findFirst({ where: { id, userId } })
   if (!existing) throw new Error('牌谱不存在')
@@ -181,7 +183,7 @@ export async function updateHandRecord(userId: string, id: string, data: {
       include: {
         streets: { orderBy: { order: 'asc' } },
         opponents: { orderBy: { order: 'asc' } },
-        participants: { orderBy: { order: 'asc' } },
+        participants: { orderBy: { order: 'asc' }, include: { player: { select: { id: true, name: true } } } },
         player: { select: playerSelect },
       },
     })

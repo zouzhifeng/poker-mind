@@ -19,11 +19,13 @@ export interface HandOpponent {
 
 export interface HandParticipant {
   id: string
+  playerId: string | null
   label: string
   position: string
   stack: string | null
   holeCards: string | null
   order: number
+  player?: { id: string; name: string } | null
 }
 
 export interface HandRecord {
@@ -74,7 +76,7 @@ export interface CreateHandRecordData {
   note?: string
   streets?: { street: string; action: string; betSize?: string; order?: number }[]
   opponents?: { street: string; action: string; betSize?: string; order?: number; participantId?: string }[]
-  participants?: { id: string; label: string; position: string; stack?: string; holeCards?: string; order?: number }[]
+  participants?: { id: string; playerId?: string | null; label: string; position: string; stack?: string; holeCards?: string; order?: number }[]
 }
 
 export type UpdateHandRecordData = CreateHandRecordData
