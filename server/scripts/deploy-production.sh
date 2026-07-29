@@ -50,6 +50,22 @@ wait_for_health() {
   return 1
 }
 
+pull_image() {
+  local attempt
+  for attempt in 1 2 3; do
+    echo "拉取镜像，第 ${attempt}/3 次尝试。"
+    if timeout 45m "${compose_new[@]}" pull --quiet api; then
+      return 0
+    fi
+
+    if [[ "$attempt" -lt 3 ]]; then
+      echo "镜像拉取中断，15 秒后继续复用已完成的镜像层。" >&2
+      sleep 15
+    fi
+  done
+  return 1
+}
+
 rollback_on_error() {
   local exit_code="$?"
   trap - ERR
@@ -118,7 +134,7 @@ if [[ -n "$previous_container_id" ]]; then
 fi
 
 echo "拉取不可变镜像：$NEW_IMAGE"
-timeout 45m "${compose_new[@]}" pull api
+pull_image
 
 sudo install -d -m 0700 "$BACKUP_DIR"
 backup_timestamp="$(date -u +%Y%m%dT%H%M%SZ)"
