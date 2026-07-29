@@ -1,4 +1,4 @@
-FROM mirror.ccs.tencentyun.com/library/node:20-bookworm
+FROM node:20-bookworm
 
 WORKDIR /app
 
