@@ -12,6 +12,7 @@
 | 健康检查 | `http://49.235.191.165/api/health` |
 | API 端口 | `80`、`3400` |
 | 数据库 | Docker 内部 PostgreSQL 16 |
+| 镜像仓库 | `ghcr.io/zouzhifeng/poker-mind-api` |
 | Compose 文件 | `docker-compose.server.yml` |
 
 生产密码、JWT 密钥和数据库密码只保存在服务器 `/opt/poker-mind/.env`，不要写入 Git、部署文档或聊天记录。
@@ -36,8 +37,10 @@ poker-mind_postgres_data
 相关文件：
 
 - `server/Dockerfile`：构建后端镜像。
-- `server/docker-entrypoint.sh`：启动时执行数据库迁移、种子数据和 API。
+- `server/docker-entrypoint.sh`：只启动 Express API。
+- `server/scripts/deploy-production.sh`：生产部署锁、备份、迁移、健康检查和回滚。
 - `docker-compose.server.yml`：编排 API、PostgreSQL、健康检查和数据卷。
+- `.github/workflows/deploy-server.yml`：在 GitHub 构建镜像并触发生产部署。
 - `deploy/prepare-server.sh`：清理旧应用服务并安装 Docker。
 
 ## 首次部署
@@ -54,30 +57,15 @@ sudo bash /tmp/prepare-server.sh
 
 脚本会保留 SSH、网络、日志、云主机代理等系统必要服务。
 
-### 2. 上传项目
+### 2. 上传部署文件
 
-只上传生产构建所需内容，不上传 `.env`、`node_modules` 和 `dist`。
-
-```bash
-tar -czf /tmp/poker-mind-deploy.tar.gz \
-  .dockerignore \
-  docker-compose.server.yml \
-  package.json \
-  package-lock.json \
-  admin/package.json \
-  client/package.json \
-  server
-
-scp /tmp/poker-mind-deploy.tar.gz ubuntu@49.235.191.165:/tmp/
-```
-
-在服务器解压：
+服务器不再构建镜像，只保留 Compose 文件、生产环境变量和自动备份：
 
 ```bash
-sudo rm -rf /opt/poker-mind
 sudo mkdir -p /opt/poker-mind
-sudo tar -xzf /tmp/poker-mind-deploy.tar.gz -C /opt/poker-mind
-sudo chown -R ubuntu:ubuntu /opt/poker-mind
+scp docker-compose.server.yml ubuntu@49.235.191.165:/tmp/
+ssh ubuntu@49.235.191.165 \
+  'sudo install -m 0644 /tmp/docker-compose.server.yml /opt/poker-mind/docker-compose.server.yml'
 ```
 
 ### 3. 创建生产环境变量
@@ -107,19 +95,22 @@ openssl rand -hex 24
 openssl rand -hex 32
 ```
 
-### 4. 构建并启动
+### 4. 首次发布
 
-```bash
-cd /opt/poker-mind
-sudo docker compose --env-file .env -f docker-compose.server.yml up -d --build
-```
+正常发布由 GitHub Actions 完成。推送后端相关改动到 `main`，或者在
+GitHub Actions 中手动运行 `Deploy server`。
 
-启动过程中会自动：
+流水线会：
 
-1. 等待 PostgreSQL 健康。
-2. 执行 `prisma migrate deploy`。
-3. 执行幂等 seed，创建预设标签和管理员账号。
-4. 启动 Express API。
+1. 在 GitHub Runner 校验 Compose 和生产部署脚本。
+2. 构建 `linux/amd64` API 镜像。
+3. 向 GHCR 推送 Commit SHA 不可变标签和 `latest` 标签。
+4. 使用临时 GitHub Token 让服务器登录 GHCR。
+5. 服务器取得部署锁并拉取 Commit SHA 镜像。
+6. 生成并校验迁移前数据库备份。
+7. 使用新镜像单独执行 Prisma Migration 和幂等 seed。
+8. 替换 API 容器并执行健康检查。
+9. 健康检查失败时恢复上一 API 镜像。
 
 ## 验证部署
 
@@ -154,15 +145,17 @@ curl http://49.235.191.165/api/health
 
 ## 日常更新
 
-上传新代码后执行：
+将后端相关代码推送到 `main` 即可。生产服务器不会运行 `npm ci` 或
+`docker build`，只拉取 GitHub 已构建的镜像。
+
+生产实际运行的镜像记录在：
 
 ```bash
-cd /opt/poker-mind
-sudo docker compose --env-file .env -f docker-compose.server.yml up -d --build
-sudo docker compose --env-file .env -f docker-compose.server.yml ps
+sudo cat /opt/poker-mind/.deployed-image
 ```
 
-更新不会删除 PostgreSQL 数据卷。新迁移会在 API 容器启动时自动执行。
+更新不会删除 PostgreSQL 数据卷。迁移在替换 API 容器之前独立执行，API
+容器启动时不会重复运行迁移或 seed。
 
 ## 常用运维命令
 
@@ -179,12 +172,12 @@ sudo docker compose --env-file .env -f docker-compose.server.yml restart api
 # 停止服务，但保留数据库数据卷
 sudo docker compose --env-file .env -f docker-compose.server.yml down
 
-# 启动已有容器
-sudo docker compose --env-file .env -f docker-compose.server.yml up -d
+# 使用记录的不可变镜像启动已有服务
+API_IMAGE="$(sudo cat /opt/poker-mind/.deployed-image)" \
+  sudo -E docker compose --env-file .env -f docker-compose.server.yml up -d
 
-# 清理未使用的镜像和构建缓存
+# 清理未使用的镜像
 sudo docker image prune -f
-sudo docker builder prune -f
 ```
 
 不要执行下面的命令，除非明确要永久删除生产数据库：
@@ -195,21 +188,33 @@ sudo docker compose --env-file .env -f docker-compose.server.yml down -v
 
 ## 数据库备份与恢复
 
-备份：
+每次生产迁移前，发布脚本会自动创建 PostgreSQL 自定义格式备份：
 
 ```bash
-cd /opt/poker-mind
-sudo docker compose --env-file .env -f docker-compose.server.yml exec -T postgres \
-  pg_dump -U poker_mind -d poker_mind > poker-mind-$(date +%F).sql
+/opt/poker-mind/backups/poker-mind-<UTC时间>-<Commit SHA>.dump
 ```
 
-恢复：
+备份会使用 `pg_restore -l` 校验，服务器自动删除超过 14 天的备份。数据库
+不会在发布失败时自动恢复，防止覆盖发布期间产生的数据。
+
+需要人工恢复时，应先停止 API 并确认目标备份：
 
 ```bash
-cat poker-mind-YYYY-MM-DD.sql | \
+sudo cat /opt/poker-mind/backups/<备份文件>.dump | \
 sudo docker compose --env-file .env -f docker-compose.server.yml exec -T postgres \
-  psql -U poker_mind -d poker_mind
+  pg_restore --clean --if-exists -U poker_mind -d poker_mind
 ```
+
+恢复属于破坏性操作，执行前应额外制作一份当前数据库备份。
+
+## 部署锁与回滚边界
+
+- `/tmp/poker-mind-production-deploy.lock` 保证服务器同一时间只有一个发布。
+- GitHub Actions 同时使用 `production-server-deploy` 并发组对发布排队。
+- 镜像拉取、迁移和容器替换均设置超时，避免 SSH 断开后永久挂起。
+- 新容器健康检查失败时，脚本自动恢复上一个镜像并再次检查健康状态。
+- 数据库迁移不会自动反向回滚；生产迁移必须保持向后兼容。
+- 如果备份、迁移或 seed 在替换容器前失败，旧 API 会继续运行。
 
 ## 安全建议
 
@@ -218,4 +223,3 @@ sudo docker compose --env-file .env -f docker-compose.server.yml exec -T postgre
 - 前端正式上线前，为 API 配置 HTTPS 域名或使用 Cloudflare Pages Functions 同源代理。
 - 定期备份数据库卷，并将备份保存到服务器之外。
 - 定期检查 `npm audit`、Docker 镜像更新和系统安全更新。
-

@@ -15,10 +15,7 @@ services:
       retries: 12
 
   api:
-    image: poker-mind-api:latest
-    build:
-      context: .
-      dockerfile: server/Dockerfile
+    image: ${API_IMAGE:-ghcr.io/zouzhifeng/poker-mind-api:latest}
     restart: unless-stopped
     depends_on:
       postgres:

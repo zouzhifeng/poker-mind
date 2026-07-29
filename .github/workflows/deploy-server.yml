@@ -21,45 +21,56 @@ concurrency:
 
 permissions:
   contents: read
+  packages: write
 
 env:
   DEPLOY_PATH: /opt/poker-mind
+  IMAGE_NAME: ghcr.io/${{ github.repository }}-api
 
 jobs:
   deploy:
-    name: Build and deploy API
+    name: Build, publish and deploy API
     runs-on: ubuntu-latest
     environment: production
 
     steps:
       - name: Check out source
-        uses: actions/checkout@v4
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
 
-      - name: Set up Node.js
-        uses: actions/setup-node@v4
+      - name: Validate deployment files
+        env:
+          API_IMAGE: ghcr.io/example/poker-mind-api:validation
+          POSTGRES_USER: validation
+          POSTGRES_PASSWORD: validation
+          POSTGRES_DB: validation
+          JWT_SECRET: validation
+          ADMIN_INIT_PASSWORD: validation
+        run: |
+          bash -n server/scripts/deploy-production.sh
+          docker compose -f docker-compose.server.yml config --quiet
+
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@bb05f3f5519dd87d3ba754cc423b652a5edd6d2c # v4
+
+      - name: Log in to GitHub Container Registry
+        uses: docker/login-action@371161bbe7024a29a25c5e19bfcbc0804fe9ad2c # v4
         with:
-          node-version: 20
-          cache: npm
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
 
-      - name: Verify server build
-        run: |
-          npm ci
-          npx prisma generate --schema=server/prisma/schema.prisma
-          npm run build -w server
-
-      - name: Create deployment archive
-        run: |
-          tar -czf poker-mind-deploy.tar.gz \
-            --exclude='server/.env' \
-            --exclude='server/node_modules' \
-            --exclude='server/dist' \
-            .dockerignore \
-            docker-compose.server.yml \
-            package.json \
-            package-lock.json \
-            admin/package.json \
-            client/package.json \
-            server
+      - name: Build and publish immutable API image
+        uses: docker/build-push-action@53b7df96c91f9c12dcc8a07bcb9ccacbed38856a # v7
+        with:
+          context: .
+          file: server/Dockerfile
+          push: true
+          platforms: linux/amd64
+          tags: |
+            ${{ env.IMAGE_NAME }}:${{ github.sha }}
+            ${{ env.IMAGE_NAME }}:latest
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
 
       - name: Configure SSH
         env:
@@ -72,45 +83,34 @@ jobs:
           printf '%s\n' "$SSH_KNOWN_HOSTS" > ~/.ssh/known_hosts
           chmod 600 ~/.ssh/known_hosts
 
-      - name: Upload deployment archive
+      - name: Upload production deployment files
         env:
           SSH_HOST: ${{ secrets.SSH_HOST }}
           SSH_PORT: ${{ secrets.SSH_PORT }}
           SSH_USER: ${{ secrets.SSH_USER }}
         run: |
-          scp -P "$SSH_PORT" -i ~/.ssh/id_ed25519 \
-            poker-mind-deploy.tar.gz \
-            "$SSH_USER@$SSH_HOST:/tmp/poker-mind-deploy.tar.gz"
+          scp \
+            -o ServerAliveInterval=30 \
+            -o ServerAliveCountMax=10 \
+            -P "$SSH_PORT" \
+            -i ~/.ssh/id_ed25519 \
+            docker-compose.server.yml \
+            server/scripts/deploy-production.sh \
+            "$SSH_USER@$SSH_HOST:/tmp/"
 
-      - name: Deploy and verify
+      - name: Pull, migrate and deploy with rollback
         env:
+          GHCR_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GHCR_USERNAME: ${{ github.actor }}
           SSH_HOST: ${{ secrets.SSH_HOST }}
           SSH_PORT: ${{ secrets.SSH_PORT }}
           SSH_USER: ${{ secrets.SSH_USER }}
         run: |
-          ssh \
+          NEW_IMAGE="$IMAGE_NAME:$GITHUB_SHA"
+          printf '%s' "$GHCR_TOKEN" | ssh \
             -o ServerAliveInterval=30 \
             -o ServerAliveCountMax=10 \
             -p "$SSH_PORT" \
             -i ~/.ssh/id_ed25519 \
             "$SSH_USER@$SSH_HOST" \
-            "DEPLOY_PATH='$DEPLOY_PATH' bash -s" <<'REMOTE_SCRIPT'
-          set -euo pipefail
-
-          sudo tar -xzf /tmp/poker-mind-deploy.tar.gz -C "$DEPLOY_PATH"
-
-          cd "$DEPLOY_PATH"
-          sudo docker compose --env-file .env -f docker-compose.server.yml up -d --no-deps --build --force-recreate api
-
-          for attempt in $(seq 1 30); do
-            if curl --fail --silent --show-error http://127.0.0.1:3400/api/health; then
-              echo
-              exit 0
-            fi
-            sleep 2
-          done
-
-          sudo docker compose --env-file .env -f docker-compose.server.yml ps
-          sudo docker compose --env-file .env -f docker-compose.server.yml logs --tail=100 api
-          exit 1
-          REMOTE_SCRIPT
+            "GHCR_USERNAME='$GHCR_USERNAME' bash /tmp/deploy-production.sh '$DEPLOY_PATH' '$NEW_IMAGE' '$GITHUB_SHA'"
