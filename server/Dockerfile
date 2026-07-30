@@ -2,10 +2,6 @@ FROM node:20-bookworm-slim
 
 WORKDIR /app
 
-RUN apt-get update \
-  && apt-get install -y --no-install-recommends openssl \
-  && rm -rf /var/lib/apt/lists/*
-
 COPY package.json package-lock.json ./
 COPY admin/package.json ./admin/package.json
 COPY client/package.json ./client/package.json
@@ -18,6 +14,10 @@ COPY server ./server
 RUN npx prisma generate --schema=server/prisma/schema.prisma \
   && npm run build -w server \
   && chmod +x server/docker-entrypoint.sh
+
+RUN apt-get update \
+  && apt-get install -y --no-install-recommends openssl \
+  && rm -rf /var/lib/apt/lists/*
 
 EXPOSE 3400
 
