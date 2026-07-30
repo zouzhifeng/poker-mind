@@ -42,7 +42,7 @@
 
         <n-form ref="formRef" :model="form" :rules="rules" size="large">
           <n-form-item path="username" label="用户名">
-            <n-input v-model:value="form.username" placeholder="请输入用户名" />
+            <n-input v-model:value="form.username" placeholder="请输入用户名" autocomplete="username" />
           </n-form-item>
           <n-form-item path="password" label="密码">
             <n-input
@@ -50,6 +50,7 @@
               type="password"
               show-password-on="click"
               placeholder="请输入密码"
+              autocomplete="current-password"
               @keyup.enter="handleLogin"
             />
           </n-form-item>

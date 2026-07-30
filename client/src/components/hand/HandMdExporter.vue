@@ -13,6 +13,7 @@
 import { ref, computed } from 'vue'
 import { NButton, useMessage } from 'naive-ui'
 import { calculateHandPots, calculateHandStackStates, getHandActionLabel } from '../../utils/handAction'
+import { autoCompareHands } from '../../utils/handEvaluator'
 
 const props = defineProps<{
   hand: string
@@ -30,7 +31,7 @@ const props = defineProps<{
   note: string | null
   streets: { street: string; action: string; betSize: string | null; order: number }[]
   opponents: { street: string; action: string; betSize: string | null; order: number; participantId: string | null }[]
-  participants: { id: string; label: string; position: string; stack: string | null; order: number }[]
+  participants: { id: string; playerId: string | null; label: string; position: string; stack: string | null; holeCards: string | null; order: number }[]
 }>()
 
 const message = useMessage()
@@ -74,7 +75,10 @@ const mdContent = computed(() => {
   if (props.heroStack) lines.push(`**我的初始后手**: ${props.heroStack} BB`)
   if (props.participants.length) {
     lines.push('**对手位置**:')
-    props.participants.forEach((participant) => lines.push(`- ${positionLabels[participant.position] || participant.position}${participant.stack ? `：初始后手 ${participant.stack} BB` : ''}`))
+    props.participants.forEach((participant) => {
+      const cards = participant.holeCards ? `（手牌 ${formatHand(participant.holeCards)}）` : ''
+      lines.push(`- ${positionLabels[participant.position] || participant.position}${participant.stack ? `：初始后手 ${participant.stack} BB` : ''}${cards}`)
+    })
   }
   lines.push('')
 
@@ -120,9 +124,35 @@ const mdContent = computed(() => {
     lines.push('')
   }
 
-  const resultLabels: Record<string, string> = { win: '胜出', lose: '落败', fold: '弃牌' }
-  const resultText = props.result ? resultLabels[props.result] || props.result : '未记录'
-  lines.push(`**结果**: ${resultText}`)
+  const resultLabels: Record<string, string> = { win: '胜出', lose: '落败', fold: '弃牌', tie: '平局' }
+
+  // Auto-compare hands when result is not recorded and both hands are known
+  let effectiveResult = props.result
+  let autoDetail = ''
+  if (!effectiveResult) {
+    const community = (props.flop || '') + (props.turn || '') + (props.river || '')
+    // 排除行动线中已弃牌的对手
+    const foldedIds = new Set(
+      props.opponents.filter((o) => o.action === 'fold' && o.participantId).map((o) => o.participantId!)
+    )
+    // 如果 hero 自己弃牌了，不比较手牌
+    const heroFolded = props.streets.some((s) => s.action === 'fold')
+    if (!heroFolded && community && community.length >= 6) {
+      const ops = props.participants
+        .filter((p) => p.holeCards && !foldedIds.has(p.id))
+        .map((p) => ({ name: positionLabels[p.position] || p.position, holeCards: p.holeCards! }))
+      if (ops.length > 0) {
+        const auto = autoCompareHands(props.hand, community, ops)
+        if (auto) {
+          effectiveResult = auto.result
+          autoDetail = auto.detail
+        }
+      }
+    }
+  }
+
+  const resultText = effectiveResult ? resultLabels[effectiveResult] || effectiveResult : '未记录'
+  lines.push(`**结果**: ${resultText}${autoDetail ? `（${autoDetail}）` : ''}`)
   lines.push('')
 
   if (props.note) {

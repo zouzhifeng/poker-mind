@@ -7,11 +7,11 @@
         <div class="space-y-4">
           <div>
             <label class="block text-sm font-medium text-gray-700 mb-1">用户名</label>
-            <input v-model="form.username" class="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm" placeholder="管理员用户名" />
+            <input v-model="form.username" class="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm" placeholder="管理员用户名" autocomplete="username" />
           </div>
           <div>
             <label class="block text-sm font-medium text-gray-700 mb-1">密码</label>
-            <input v-model="form.password" type="password" class="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm" placeholder="管理员密码" />
+            <input v-model="form.password" type="password" class="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm" placeholder="管理员密码" autocomplete="current-password" />
           </div>
           <button
             class="w-full bg-blue-600 text-white rounded-lg py-2 text-sm font-medium hover:bg-blue-700 disabled:opacity-50"

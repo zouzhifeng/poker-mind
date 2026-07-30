@@ -67,7 +67,7 @@
           <span class="chip" />
           <span>{{ potAmount }} BB</span>
         </div>
-        <div v-if="showdownReached" class="showdown-result" :class="`result-${record.result || 'unknown'}`">
+        <div v-if="showdownReached && effectiveResult" class="showdown-result" :class="`result-${effectiveResult}`">
           <span>牌局结果</span>
           <strong>{{ resultLabel }}</strong>
         </div>
@@ -113,6 +113,7 @@
 import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
 import type { HandRecord } from '../../api/handRecord'
 import { calculateHandPots } from '../../utils/handAction'
+import { autoCompareHands } from '../../utils/handEvaluator'
 
 const props = defineProps<{
   record: HandRecord
@@ -179,7 +180,7 @@ const timeline = computed<PreviewAction[]>(() => streetOrder.flatMap((street) =>
 const currentAction = computed(() => timeline.value[currentIndex.value])
 const playbackFinished = computed(() => Boolean(timeline.value.length) && currentIndex.value >= timeline.value.length - 1)
 const hasAllIn = computed(() => timeline.value.some((action) => ['all-in', 'allin'].includes(action.action)))
-const showdownReached = computed(() => playbackFinished.value && hasAllIn.value)
+const showdownReached = computed(() => playbackFinished.value)
 const actionDelay = computed(() => (props.compact ? 1800 : 2200) / speed.value)
 const currentStreetLabel = computed(() => currentAction.value ? streetLabels[currentAction.value.street] : 'Ready')
 const playbackButtonLabel = computed(() => {
@@ -207,11 +208,28 @@ const visibleCards = computed(() => {
   return allCards.slice(0, countByStreet[currentAction.value.street])
 })
 
-const resultLabel = computed(() => ({
-  win: '胜出',
-  lose: '落败',
-  fold: '弃牌',
-}[props.record.result || ''] || '未记录'))
+const autoResult = computed(() => {
+    const rec = props.record
+    if (rec.result) return null
+    const community = (rec.flop || '') + (rec.turn || '') + (rec.river || '')
+    if (!community || community.length < 6) return null
+    if (rec.streets.some((s) => s.action === 'fold')) return null
+    const foldedIds = new Set(rec.opponents.filter((o) => o.action === 'fold' && o.participantId).map((o) => o.participantId!))
+    const ops = participants.value
+      .filter((p) => p.holeCards && !foldedIds.has(p.id))
+      .map((p) => ({ name: p.position, holeCards: p.holeCards! }))
+    if (ops.length === 0) return null
+    return autoCompareHands(rec.hand, community, ops)
+  })
+
+  const effectiveResult = computed(() => props.record.result || autoResult.value?.result || null)
+
+  const resultLabel = computed(() => ({
+    win: '胜出',
+    lose: '落败',
+    fold: '弃牌',
+    tie: '平局',
+  }[effectiveResult.value || ''] || '未记录'))
 
 const emptyCardCount = computed(() => Math.max(0, 5 - visibleCards.value.length))
 
@@ -786,6 +804,14 @@ onBeforeUnmount(clearTimer)
 .showdown-result.result-lose,
 .showdown-result.result-fold {
   border-color: color-mix(in srgb, var(--color-danger) 36%, transparent);
+}
+
+.showdown-result.result-tie {
+  border-color: color-mix(in srgb, var(--color-warning) 42%, transparent);
+}
+
+.showdown-result.result-tie strong {
+  color: var(--color-warning);
 }
 
 .showdown-result.result-lose strong,

@@ -57,11 +57,13 @@
         </div>
       </n-card>
 
-      <n-card v-if="store.current.result" class="mb-4" title="对局结果" size="small">
-        <div v-if="store.current.result" class="text-xs mt-1">
+      <n-card v-if="effectiveResult" class="mb-4" title="对局结果" size="small">
+        <div class="text-xs">
           结果:
-          <span class="px-1.5 py-0.5 rounded" :class="resultClass">{{ resultLabels[store.current.result] || store.current.result }}</span>
+          <span class="px-1.5 py-0.5 rounded" :class="resultClass">{{ resultLabels[effectiveResult] || effectiveResult }}</span>
+          <span v-if="autoResult" class="ml-2 text-[--color-text-muted]">（自动判定）</span>
         </div>
+        <p v-if="autoResult" class="mt-1 text-xs text-[--color-text-muted]">{{ autoResult.detail }}</p>
       </n-card>
 
       <n-card v-if="store.current.note" class="mb-4" title="主观感受" size="small">
@@ -98,6 +100,7 @@ import { useHandRecordStore } from '../stores/handRecord'
 import HandMdExporter from '../components/hand/HandMdExporter.vue'
 import HandActionPreview from '../components/hand/HandActionPreview.vue'
 import { getHandActionLabel } from '../utils/handAction'
+import { autoCompareHands, type HandResult } from '../utils/handEvaluator'
 
 const route = useRoute()
 const router = useRouter()
@@ -108,17 +111,46 @@ const streetLabels: Record<string, string> = { preflop: '翻前', flop: '翻牌'
 const positionLabels: Record<string, string> = {
   UTG: 'UTG', 'UTG+1': 'UTG+1', MP: 'MP', LJ: 'LJ', HJ: 'HJ', CO: 'CO', BTN: 'BTN', SB: 'SB', BB: 'BB',
 }
-const resultLabels: Record<string, string> = { win: '胜', lose: '负', fold: '弃牌' }
+const resultLabels: Record<string, string> = { win: '胜', lose: '负', fold: '弃牌', tie: '平局' }
 const participants = computed(() => store.current?.participants || [])
 
 const resultClass = computed(() => {
-  const r = store.current?.result
+  const r = effectiveResult.value
   const map: Record<string, string> = {
     win: 'bg-[--color-success]/15 text-[--color-success]',
     lose: 'bg-[--color-danger]/15 text-[--color-danger]',
     fold: 'bg-[--color-text-muted]/15 text-[--color-text-muted]',
   }
   return r ? map[r] || '' : ''
+})
+
+const autoResult = computed<HandResult | null>(() => {
+  const rec = store.current
+  if (!rec || rec.result) return null
+  const heroHand = rec.hand
+  const community = (rec.flop || '') + (rec.turn || '') + (rec.river || '')
+  if (!community || community.length < 6) return null
+
+  // 找出行动线中已弃牌的对手，排除出比较
+  const foldedActorIds = new Set(
+    rec.opponents.filter((o) => o.action === 'fold' && o.participantId).map((o) => o.participantId!)
+  )
+  // 如果 hero 自己弃牌了，不比较
+  if (rec.streets.some((s) => s.action === 'fold')) return null
+
+  const ops = participants.value
+    .filter((p) => p.holeCards && !foldedActorIds.has(p.id))
+    .map((p) => ({ name: p.player?.name || p.label, holeCards: p.holeCards! }))
+  if (ops.length === 0) return null
+  try {
+    return autoCompareHands(heroHand, community, ops)
+  } catch {
+    return null
+  }
+})
+
+const effectiveResult = computed(() => {
+  return store.current?.result || autoResult.value?.result || null
 })
 
 function getStreetTimeline(street: string) {
