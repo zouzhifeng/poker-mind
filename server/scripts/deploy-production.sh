@@ -119,7 +119,7 @@ BUILD_CONTEXT_DIR="$(mktemp -d /tmp/poker-mind-build.XXXXXX)"
 tar -xzf "$UPLOADED_BUILD_CONTEXT" -C "$BUILD_CONTEXT_DIR"
 
 echo "使用服务器本地缓存构建不可变镜像：$NEW_IMAGE"
-timeout 30m sudo env DOCKER_BUILDKIT=1 docker build \
+timeout 30m sudo docker build \
   --pull=false \
   --tag "$NEW_IMAGE" \
   --file "$BUILD_CONTEXT_DIR/server/Dockerfile" \
