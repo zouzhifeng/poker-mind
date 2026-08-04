@@ -29,7 +29,6 @@ export async function update(req: AuthRequest, res: Response, next: NextFunction
     res.json(result)
   } catch (err: any) {
     if (err.name === 'ZodError') return res.status(400).json({ error: err.errors[0].message })
-    if (err.message === '不能修改预设标签') return res.status(403).json({ error: err.message })
     next(err)
   }
 }
@@ -38,8 +37,7 @@ export async function remove(req: AuthRequest, res: Response, next: NextFunction
   try {
     await tagService.deleteTag(req.user!.userId, req.params.id)
     res.status(204).send()
-  } catch (err: any) {
-    if (err.message === '不能删除预设标签') return res.status(403).json({ error: err.message })
+  } catch (err) {
     next(err)
   }
 }

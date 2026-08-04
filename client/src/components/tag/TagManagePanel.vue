@@ -1,24 +1,25 @@
 <template>
   <div>
     <div class="flex items-center justify-between mb-3">
-      <span class="text-sm font-medium text-[#B8B8C4]">自定义标签管理</span>
+      <span class="text-sm font-medium text-[--color-text-secondary]">标签管理</span>
       <n-button size="tiny" @click="showCreate = true">新建标签</n-button>
     </div>
 
-    <div v-if="customTags.length === 0" class="text-xs text-[#8B8B9B]">暂无自定义标签</div>
+    <div v-if="tagStore.items.length === 0" class="text-xs text-[--color-text-muted]">暂无标签</div>
 
     <div v-else class="space-y-2">
-      <div v-for="tag in customTags" :key="tag.id" class="flex items-center justify-between bg-[#111118] rounded-lg px-3 py-2">
+      <div v-for="tag in tagStore.items" :key="tag.id" class="flex items-center justify-between bg-[--color-bg] rounded-lg px-3 py-2">
         <div class="flex items-center gap-2">
           <span class="w-2.5 h-2.5 rounded-full" :style="{ background: tag.color || '#6B7280' }"></span>
           <span class="text-sm">{{ tag.name }}</span>
-          <span class="text-xs text-[#8B8B9B]">{{ tag.category }}</span>
+          <span class="text-xs text-[--color-text-muted]">{{ tag.category }}</span>
+          <span v-if="tag.isPreset" class="text-[10px] px-1 py-0.5 rounded bg-[--color-text-muted]/15 text-[--color-text-muted]">预设</span>
         </div>
         <div class="flex gap-1">
           <n-button size="tiny" @click="startEdit(tag)">编辑</n-button>
           <n-popconfirm @positive-click="handleDelete(tag.id)">
             <template #trigger><n-button size="tiny" type="error" secondary>删除</n-button></template>
-            确定删除该标签？
+            确定{{ tag.isPreset ? '删除该预设标签' : '删除该标签' }}？{{ tag.isPreset ? '（仅对你隐藏，不影响其他用户）' : '' }}
           </n-popconfirm>
         </div>
       </div>
@@ -47,7 +48,7 @@
 </template>
 
 <script setup lang="ts">
-import { ref, reactive, computed } from 'vue'
+import { ref, reactive } from 'vue'
 import { NButton, NModal, NCard, NForm, NFormItem, NInput, NSelect, NColorPicker, NPopconfirm, useMessage } from 'naive-ui'
 import { useTagStore } from '../../stores/tag'
 import type { Tag } from '../../api/tag'
@@ -57,16 +58,14 @@ const message = useMessage()
 const showCreate = ref(false)
 const editingId = ref<string | null>(null)
 
-const form = reactive({ name: '', category: '翻后', color: '#3B82F6' })
+const form = reactive({ name: '', category: '翻后', color: '#6BA5F7' })
 const categoryOptions = tagStore.categories.map((c) => ({ label: c, value: c }))
-
-const customTags = computed(() => tagStore.items.filter((t) => !t.isPreset))
 
 function startEdit(tag: Tag) {
   editingId.value = tag.id
   form.name = tag.name
   form.category = tag.category
-  form.color = tag.color || '#3B82F6'
+  form.color = tag.color || '#6BA5F7'
   showCreate.value = true
 }
 

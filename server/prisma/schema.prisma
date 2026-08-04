@@ -17,11 +17,12 @@ model User {
   createdAt    DateTime @default(now())
   updatedAt    DateTime @updatedAt
 
-  players     Player[]
-  tags        Tag[]
-  favorites   FavoritePlayer[]
-  handRecords HandRecord[]
-  roleRecord  Role             @relation(fields: [role], references: [code], onDelete: Restrict, onUpdate: Cascade)
+  players          Player[]
+  tags             Tag[]
+  favorites        FavoritePlayer[]
+  handRecords      HandRecord[]
+  hiddenPresetTags HiddenPresetTag[]
+  roleRecord       Role              @relation(fields: [role], references: [code], onDelete: Restrict, onUpdate: Cascade)
 
   @@map("users")
 }
@@ -50,10 +51,10 @@ model Player {
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 
-  user        User             @relation(fields: [userId], references: [id], onDelete: Cascade)
-  tags        PlayerTag[]
-  favoritedBy FavoritePlayer[]
-  handRecords HandRecord[]
+  user             User              @relation(fields: [userId], references: [id], onDelete: Cascade)
+  tags             PlayerTag[]
+  favoritedBy      FavoritePlayer[]
+  handRecords      HandRecord[]
   handParticipants HandParticipant[]
 
   @@index([userId])
@@ -73,14 +74,29 @@ model Tag {
   color     String?
   createdAt DateTime @default(now())
 
-  user    User?       @relation(fields: [userId], references: [id], onDelete: Cascade)
-  players PlayerTag[]
+  user     User?             @relation(fields: [userId], references: [id], onDelete: Cascade)
+  players  PlayerTag[]
+  hiddenBy HiddenPresetTag[]
 
   @@index([userId])
   @@index([isPreset])
   @@index([userId, category])
   @@index([isPreset, category])
   @@map("tags")
+}
+
+model HiddenPresetTag {
+  id        String   @id @default(uuid())
+  userId    String
+  tagId     String
+  createdAt DateTime @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  tag  Tag  @relation(fields: [tagId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, tagId])
+  @@index([userId])
+  @@map("hidden_preset_tags")
 }
 
 model PlayerTag {

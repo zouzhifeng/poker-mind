@@ -41,7 +41,14 @@
 
       <n-card class="mt-4" title="标签">
         <PlayerTagCloud :player-id="playerStore.current.id" :tags="playerStore.current.tags" @update="refresh" />
+        <template #header-extra>
+          <n-button size="small" quaternary @click="showTagManage = true">管理标签</n-button>
+        </template>
       </n-card>
+
+      <n-modal v-model:show="showTagManage" preset="card" title="标签管理" style="max-width: 560px" :bordered="false">
+        <TagManagePanel />
+      </n-modal>
 
       <n-card class="mt-4" title="关联牌谱">
         <div v-if="handRecordsLoading" class="py-6 text-center text-xs text-[#8B8B9B]">加载中...</div>
@@ -78,15 +85,17 @@
 <script setup lang="ts">
 import { onMounted, ref } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
-import { NCard, NButton, NTag, NSwitch, NPopconfirm, useMessage } from 'naive-ui'
+import { NCard, NButton, NTag, NSwitch, NPopconfirm, NModal, useMessage } from 'naive-ui'
 import { usePlayerStore } from '../stores/player'
 import PlayerTagCloud from '../components/player/PlayerTagCloud.vue'
+import TagManagePanel from '../components/tag/TagManagePanel.vue'
 import { getAvatarText, getStyleColor, getStyleLabel } from '../utils'
 import { fetchHandRecords, type HandRecord } from '../api/handRecord'
 
 const route = useRoute()
 const router = useRouter()
 const playerStore = usePlayerStore()
+const showTagManage = ref(false)
 const message = useMessage()
 const handRecords = ref<HandRecord[]>([])
 const handRecordsLoading = ref(false)

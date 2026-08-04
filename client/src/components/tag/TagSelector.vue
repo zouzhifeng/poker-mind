@@ -56,7 +56,7 @@ const message = useMessage()
 const showForm = ref(false)
 const creatingCategory = ref('翻后')
 
-const newTag = reactive({ name: '', category: '翻后', color: '#3B82F6' })
+const newTag = reactive({ name: '', category: '翻后', color: '#6BA5F7' })
 
 const categoryOptions = tagStore.categories.map((c) => ({ label: c, value: c }))
 
@@ -80,7 +80,7 @@ function showCreate(category: string) {
   creatingCategory.value = category
   newTag.name = ''
   newTag.category = category
-  newTag.color = '#3B82F6'
+  newTag.color = '#6BA5F7'
   showForm.value = true
 }
 

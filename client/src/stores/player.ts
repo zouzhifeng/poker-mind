@@ -8,14 +8,33 @@ export const usePlayerStore = defineStore('player', () => {
   const current = ref<Player | null>(null)
   const total = ref(0)
   const loading = ref(false)
-  const filters = ref({ page: 1, pageSize: 20, style: undefined as string | undefined })
+  const noMore = ref(false)
+  const filters = ref({ page: 1, pageSize: 30, style: undefined as string | undefined })
 
   async function fetchList() {
     loading.value = true
+    noMore.value = false
+    filters.value.page = 1
     try {
-      const result = await playerApi.fetchPlayers(filters.value.page, filters.value.pageSize, filters.value.style)
+      const result = await playerApi.fetchPlayers(1, filters.value.pageSize, filters.value.style)
       list.value = result.items
       total.value = result.total
+      noMore.value = list.value.length >= result.total
+    } finally {
+      loading.value = false
+    }
+  }
+
+  async function loadMore() {
+    if (loading.value || noMore.value) return
+    loading.value = true
+    const nextPage = filters.value.page + 1
+    try {
+      const result = await playerApi.fetchPlayers(nextPage, filters.value.pageSize, filters.value.style)
+      list.value.push(...result.items)
+      filters.value.page = nextPage
+      total.value = result.total
+      noMore.value = list.value.length >= result.total
     } finally {
       loading.value = false
     }
@@ -49,5 +68,5 @@ export const usePlayerStore = defineStore('player', () => {
     if (current.value) current.value.tags = result.tags
   }
 
-  return { list, current, total, loading, filters, fetchList, fetchById, create, update, remove, setTags }
+  return { list, current, total, loading, noMore, filters, fetchList, loadMore, fetchById, create, update, remove, setTags }
 })
