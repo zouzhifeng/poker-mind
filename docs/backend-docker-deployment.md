@@ -12,7 +12,7 @@
 | 健康检查 | `http://49.235.191.165/api/health` |
 | API 端口 | `80`、`3400` |
 | 数据库 | Docker 内部 PostgreSQL 16 |
-| 镜像仓库 | `ghcr.io/zouzhifeng/poker-mind-api` |
+| 镜像交付 | GitHub 上传源码包，服务器本地缓存构建 |
 | Compose 文件 | `docker-compose.server.yml` |
 
 生产密码、JWT 密钥和数据库密码只保存在服务器 `/opt/poker-mind/.env`，不要写入 Git、部署文档或聊天记录。
@@ -40,7 +40,7 @@ poker-mind_postgres_data
 - `server/docker-entrypoint.sh`：只启动 Express API。
 - `server/scripts/deploy-production.sh`：生产部署锁、备份、迁移、健康检查和回滚。
 - `docker-compose.server.yml`：编排 API、PostgreSQL、健康检查和数据卷。
-- `.github/workflows/deploy-server.yml`：在 GitHub 构建镜像并触发生产部署。
+- `.github/workflows/deploy-server.yml`：在 GitHub 校验构建、打包源码并触发生产部署。
 - `deploy/prepare-server.sh`：清理旧应用服务并安装 Docker。
 
 ## 首次部署
@@ -59,7 +59,7 @@ sudo bash /tmp/prepare-server.sh
 
 ### 2. 上传部署文件
 
-服务器不再构建镜像，只保留 Compose 文件、生产环境变量和自动备份：
+服务器需要保留 Docker 构建缓存、Compose 文件、生产环境变量和自动备份：
 
 ```bash
 sudo mkdir -p /opt/poker-mind
@@ -103,10 +103,10 @@ GitHub Actions 中手动运行 `Deploy server`。
 流水线会：
 
 1. 在 GitHub Runner 校验 Compose 和生产部署脚本。
-2. 构建 `linux/amd64` API 镜像。
-3. 向 GHCR 推送 Commit SHA 不可变标签和 `latest` 标签。
-4. 使用临时 GitHub Token 让服务器登录 GHCR。
-5. 服务器取得部署锁并拉取 Commit SHA 镜像。
+2. 使用 TypeScript 和 Prisma 校验后端可以正常构建。
+3. 通过 SSH 向服务器上传当前 Commit 的最小构建上下文。
+4. 服务器取得部署锁，使用本地 Docker 层缓存构建 Commit SHA 不可变镜像。
+5. 依赖清单没有变化时，直接复用已有的 `npm ci` 镜像层。
 6. 生成并校验迁移前数据库备份。
 7. 使用新镜像单独执行 Prisma Migration 和幂等 seed。
 8. 替换 API 容器并执行健康检查。
@@ -145,8 +145,9 @@ curl http://49.235.191.165/api/health
 
 ## 日常更新
 
-将后端相关代码推送到 `main` 即可。生产服务器不会运行 `npm ci` 或
-`docker build`，只拉取 GitHub 已构建的镜像。
+将后端相关代码推送到 `main` 即可。生产服务器会执行 `docker build`，但
+不会再从 GHCR 拉取应用镜像。`package-lock.json` 没有变化时会复用依赖层，
+通常只重新复制源码并编译；依赖或基础镜像变更后，第一次构建会相对较慢。
 
 生产实际运行的镜像记录在：
 
@@ -211,8 +212,8 @@ sudo docker compose --env-file .env -f docker-compose.server.yml exec -T postgre
 
 - `/tmp/poker-mind-production-deploy.lock` 保证服务器同一时间只有一个发布。
 - GitHub Actions 同时使用 `production-server-deploy` 并发组对发布排队。
-- 单次镜像拉取最长 45 分钟，网络中断时最多重试 3 次并复用已完成层；
-  迁移和容器替换最长 5 分钟，避免 SSH 断开后永久挂起。
+- 单次本地镜像构建最长 30 分钟；迁移和容器替换最长 5 分钟，避免 SSH
+  断开后永久挂起。
 - 新容器健康检查失败时，脚本自动恢复上一个镜像并再次检查健康状态。
 - 数据库迁移不会自动反向回滚；生产迁移必须保持向后兼容。
 - 如果备份、迁移或 seed 在替换容器前失败，旧 API 会继续运行。

@@ -15,9 +15,10 @@ readonly BACKUP_DIR="$DEPLOY_PATH/backups"
 readonly LOCK_FILE="/tmp/poker-mind-production-deploy.lock"
 readonly UPLOADED_COMPOSE="/tmp/docker-compose.server.yml"
 readonly UPLOADED_SCRIPT="/tmp/deploy-production.sh"
+readonly UPLOADED_BUILD_CONTEXT="/tmp/poker-mind-build.tar.gz"
 
 BACKUP_TMP=""
-LOGGED_IN=0
+BUILD_CONTEXT_DIR=""
 DEPLOY_REPLACED=0
 PREVIOUS_IMAGE=""
 
@@ -26,15 +27,18 @@ cleanup() {
   trap - EXIT
   set +e
 
-  if [[ "$LOGGED_IN" -eq 1 ]]; then
-    sudo docker logout ghcr.io >/dev/null 2>&1
-  fi
-
   if [[ -n "$BACKUP_TMP" ]]; then
     sudo rm -f "$BACKUP_TMP"
   fi
 
-  sudo rm -f "$UPLOADED_COMPOSE" "$UPLOADED_SCRIPT"
+  if [[ -n "$BUILD_CONTEXT_DIR" ]]; then
+    rm -rf "$BUILD_CONTEXT_DIR"
+  fi
+
+  sudo rm -f \
+    "$UPLOADED_BUILD_CONTEXT" \
+    "$UPLOADED_COMPOSE" \
+    "$UPLOADED_SCRIPT"
   exit "$exit_code"
 }
 
@@ -46,22 +50,6 @@ wait_for_health() {
       return 0
     fi
     sleep 2
-  done
-  return 1
-}
-
-pull_image() {
-  local attempt
-  for attempt in 1 2 3; do
-    echo "拉取镜像，第 ${attempt}/3 次尝试。"
-    if timeout 45m "${compose_new[@]}" pull --quiet api; then
-      return 0
-    fi
-
-    if [[ "$attempt" -lt 3 ]]; then
-      echo "镜像拉取中断，15 秒后继续复用已完成的镜像层。" >&2
-      sleep 15
-    fi
   done
   return 1
 }
@@ -95,14 +83,13 @@ if [[ ! -f "$UPLOADED_COMPOSE" ]]; then
   exit 1
 fi
 
-if [[ ! -f "$DEPLOY_PATH/.env" ]]; then
-  echo "缺少生产环境变量文件：$DEPLOY_PATH/.env" >&2
+if [[ ! -s "$UPLOADED_BUILD_CONTEXT" ]]; then
+  echo "缺少生产构建上下文：$UPLOADED_BUILD_CONTEXT" >&2
   exit 1
 fi
 
-REGISTRY_TOKEN="$(cat)"
-if [[ -z "$REGISTRY_TOKEN" || -z "${GHCR_USERNAME:-}" ]]; then
-  echo "缺少 GHCR 拉取凭据。" >&2
+if [[ ! -f "$DEPLOY_PATH/.env" ]]; then
+  echo "缺少生产环境变量文件：$DEPLOY_PATH/.env" >&2
   exit 1
 fi
 
@@ -111,11 +98,6 @@ if ! flock -n 9; then
   echo "已有生产发布正在执行，本次发布已拒绝。" >&2
   exit 1
 fi
-
-printf '%s' "$REGISTRY_TOKEN" | \
-  sudo docker login ghcr.io --username "$GHCR_USERNAME" --password-stdin
-unset REGISTRY_TOKEN
-LOGGED_IN=1
 
 sudo install -m 0644 "$UPLOADED_COMPOSE" "$COMPOSE_FILE"
 
@@ -133,8 +115,15 @@ if [[ -n "$previous_container_id" ]]; then
   )"
 fi
 
-echo "拉取不可变镜像：$NEW_IMAGE"
-pull_image
+BUILD_CONTEXT_DIR="$(mktemp -d /tmp/poker-mind-build.XXXXXX)"
+tar -xzf "$UPLOADED_BUILD_CONTEXT" -C "$BUILD_CONTEXT_DIR"
+
+echo "使用服务器本地缓存构建不可变镜像：$NEW_IMAGE"
+timeout 30m sudo env DOCKER_BUILDKIT=1 docker build \
+  --pull=false \
+  --tag "$NEW_IMAGE" \
+  --file "$BUILD_CONTEXT_DIR/server/Dockerfile" \
+  "$BUILD_CONTEXT_DIR"
 
 sudo install -d -m 0700 "$BACKUP_DIR"
 backup_timestamp="$(date -u +%Y%m%dT%H%M%SZ)"

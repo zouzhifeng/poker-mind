@@ -9,11 +9,11 @@ COPY server/package.json ./server/package.json
 
 RUN npm ci --workspace=server --include-workspace-root
 
-COPY server ./server
-
 RUN apt-get update \
   && apt-get install -y --no-install-recommends openssl \
   && rm -rf /var/lib/apt/lists/*
+
+COPY server ./server
 
 RUN npx prisma generate --schema=server/prisma/schema.prisma \
   && npm run build -w server \
