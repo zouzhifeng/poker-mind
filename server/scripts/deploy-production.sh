@@ -16,11 +16,13 @@ readonly LOCK_FILE="/tmp/poker-mind-production-deploy.lock"
 readonly UPLOADED_COMPOSE="/tmp/docker-compose.server.yml"
 readonly UPLOADED_SCRIPT="/tmp/deploy-production.sh"
 readonly UPLOADED_BUILD_CONTEXT="/tmp/poker-mind-build.tar.gz"
+readonly BUILD_BASE_IMAGE="poker-mind-api-build-base:local"
 
 BACKUP_TMP=""
 BUILD_CONTEXT_DIR=""
 DEPLOY_REPLACED=0
 PREVIOUS_IMAGE=""
+REFRESH_BUILD_BASE=0
 
 cleanup() {
   local exit_code="$1"
@@ -118,9 +120,37 @@ fi
 BUILD_CONTEXT_DIR="$(mktemp -d /tmp/poker-mind-build.XXXXXX)"
 tar -xzf "$UPLOADED_BUILD_CONTEXT" -C "$BUILD_CONTEXT_DIR"
 
+dependency_lock_sha="$(sha256sum "$BUILD_CONTEXT_DIR/package-lock.json" | awk '{print $1}')"
+install_dependencies=0
+
+if sudo docker image inspect "$BUILD_BASE_IMAGE" >/dev/null 2>&1; then
+  base_lock_sha="$(
+    sudo docker image inspect \
+      --format '{{ index .Config.Labels "com.pokermind.dependency-lock-sha" }}' \
+      "$BUILD_BASE_IMAGE" 2>/dev/null || true
+  )"
+
+  if [[ "$base_lock_sha" != "$dependency_lock_sha" ]]; then
+    install_dependencies=1
+    REFRESH_BUILD_BASE=1
+  fi
+elif [[ -n "$PREVIOUS_IMAGE" ]]; then
+  echo "首次启用本地构建缓存，复用当前运行镜像作为构建基座。"
+  sudo docker tag "$PREVIOUS_IMAGE" "$BUILD_BASE_IMAGE"
+  REFRESH_BUILD_BASE=1
+else
+  echo "没有可复用的本地构建基座，首次构建需要访问基础镜像仓库。" >&2
+  install_dependencies=1
+  REFRESH_BUILD_BASE=1
+fi
+
 echo "使用服务器本地缓存构建不可变镜像：$NEW_IMAGE"
 timeout 30m sudo docker build \
   --pull=false \
+  --build-arg "BASE_IMAGE=$BUILD_BASE_IMAGE" \
+  --build-arg "DEPENDENCY_LOCK_SHA=$dependency_lock_sha" \
+  --build-arg "INSTALL_DEPENDENCIES=$install_dependencies" \
+  --build-arg INSTALL_SYSTEM_DEPENDENCIES=0 \
   --tag "$NEW_IMAGE" \
   --file "$BUILD_CONTEXT_DIR/server/Dockerfile" \
   "$BUILD_CONTEXT_DIR"
@@ -162,5 +192,10 @@ if ! wait_for_health; then
 fi
 
 DEPLOY_REPLACED=0
+
+if [[ "$REFRESH_BUILD_BASE" -eq 1 ]]; then
+  sudo docker tag "$NEW_IMAGE" "$BUILD_BASE_IMAGE"
+fi
+
 printf '%s\n' "$NEW_IMAGE" | sudo tee "$DEPLOY_PATH/.deployed-image" >/dev/null
 echo "发布成功，健康检查通过：$NEW_IMAGE"

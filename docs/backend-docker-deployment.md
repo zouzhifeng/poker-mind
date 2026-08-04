@@ -149,6 +149,10 @@ curl http://49.235.191.165/api/health
 不会再从 GHCR 拉取应用镜像。`package-lock.json` 没有变化时会复用依赖层，
 通常只重新复制源码并编译；依赖或基础镜像变更后，第一次构建会相对较慢。
 
+首次切换到本地构建时，脚本会把当前正在运行且已验证兼容的 API 镜像标记为
+`poker-mind-api-build-base:local`。普通发布固定复用该基座，不访问 Docker Hub；
+只有 `package-lock.json` 变化时才重新执行 `npm ci`，成功后更新本地构建基座。
+
 生产实际运行的镜像记录在：
 
 ```bash
