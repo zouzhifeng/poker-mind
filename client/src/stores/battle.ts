@@ -16,6 +16,8 @@ interface BattleSnapshot {
   seats: TableSeatState[]
   isActive: boolean
   startedAt: string | null
+  simulatorHeroCards?: string[]
+  simulatorBoardCards?: string[]
 }
 
 const STORAGE_KEY = 'poker-mind:battle'
@@ -50,6 +52,12 @@ export const useBattleStore = defineStore('battle', () => {
   const seats = ref<TableSeatState[]>(createSeats(tableSize.value, snapshot?.seats))
   const isActive = ref(snapshot?.isActive || false)
   const startedAt = ref<string | null>(snapshot?.startedAt || null)
+  const simulatorHeroCards = ref<string[]>(
+    Array.isArray(snapshot?.simulatorHeroCards) ? snapshot.simulatorHeroCards.slice(0, 2) : [],
+  )
+  const simulatorBoardCards = ref<string[]>(
+    Array.isArray(snapshot?.simulatorBoardCards) ? snapshot.simulatorBoardCards.slice(0, 5) : [],
+  )
 
   const heroSeat = computed(() => seats.value.find((seat) => seat.type === 'hero') || null)
   const seatedOpponentIds = computed(() =>
@@ -64,6 +72,8 @@ export const useBattleStore = defineStore('battle', () => {
       seats: seats.value,
       isActive: isActive.value,
       startedAt: startedAt.value,
+      simulatorHeroCards: simulatorHeroCards.value,
+      simulatorBoardCards: simulatorBoardCards.value,
     }))
   }
 
@@ -102,6 +112,20 @@ export const useBattleStore = defineStore('battle', () => {
     seats.value = createSeats(tableSize.value)
     isActive.value = false
     startedAt.value = null
+    simulatorHeroCards.value = []
+    simulatorBoardCards.value = []
+    persist()
+  }
+
+  function setSimulatorCards(heroCards: string[], boardCards: string[]) {
+    simulatorHeroCards.value = heroCards.slice(0, 2)
+    simulatorBoardCards.value = boardCards.slice(0, 5)
+    persist()
+  }
+
+  function resetSimulator() {
+    simulatorHeroCards.value = []
+    simulatorBoardCards.value = []
     persist()
   }
 
@@ -116,12 +140,16 @@ export const useBattleStore = defineStore('battle', () => {
     seats,
     isActive,
     startedAt,
+    simulatorHeroCards,
+    simulatorBoardCards,
     heroSeat,
     seatedOpponentIds,
     setTableSize,
     setHero,
     setOpponent,
     clearSeat,
+    setSimulatorCards,
+    resetSimulator,
     reset,
     toggleActive,
   }

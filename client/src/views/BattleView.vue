@@ -18,7 +18,11 @@
         <p class="mt-1 text-xs text-[#8B8B9B]">选择位置并把对手库中的玩家安排到牌桌上</p>
       </div>
 
-      <div class="flex gap-2">
+      <div class="flex flex-wrap gap-2">
+        <n-button aria-keyshortcuts="Shift+P" @click="showHandSimulator = true">
+          <template #icon><Calculator :size="18" /></template>
+          牌力模拟
+        </n-button>
         <n-button @click="toggleFullscreen">
           <span class="mr-1 text-base leading-none">{{ isFullscreen ? '↙' : '⛶' }}</span>
           {{ isFullscreen ? '退出全屏' : '全屏' }}
@@ -121,11 +125,14 @@
       @select="setOpponent"
       @create-player="goCreatePlayer"
     />
+
+    <HandStrengthSimulatorModal v-model:show="showHandSimulator" :teleport-target="simulatorTeleportTarget" />
   </div>
 </template>
 
 <script setup lang="ts">
 import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
+import { Calculator } from 'lucide-vue-next'
 import { useRouter } from 'vue-router'
 import { NButton, NPopconfirm, NRadioButton, NRadioGroup, useMessage } from 'naive-ui'
 import type { Player } from '../api/player'
@@ -136,6 +143,7 @@ import OpponentSidebar from '../components/battle/OpponentSidebar.vue'
 import PokerTable from '../components/battle/PokerTable.vue'
 import SeatActionModal from '../components/battle/SeatActionModal.vue'
 import OpponentHandHistory from '../components/battle/OpponentHandHistory.vue'
+import HandStrengthSimulatorModal from '../components/battle/HandStrengthSimulatorModal.vue'
 
 const battleStore = useBattleStore()
 const router = useRouter()
@@ -149,11 +157,13 @@ const pendingPlayer = ref<Player | null>(null)
 const historyPlayer = ref<Player | null>(null)
 const battlePage = ref<HTMLElement | null>(null)
 const isFullscreen = ref(false)
+const showHandSimulator = ref(false)
 
 const selectedSeat = computed(() =>
   battleStore.seats.find((seat) => seat.number === selectedSeatNumber.value) || null
 )
 const emptySeatCount = computed(() => battleStore.seats.filter((seat) => seat.type === 'empty').length)
+const simulatorTeleportTarget = computed(() => isFullscreen.value && battlePage.value ? battlePage.value : 'body')
 
 function changeTableSize(size: TableSize) {
   battleStore.setTableSize(size)
@@ -257,8 +267,25 @@ function goCreatePlayer() {
   router.push('/players/new')
 }
 
-onMounted(() => document.addEventListener('fullscreenchange', syncFullscreenState))
-onBeforeUnmount(() => document.removeEventListener('fullscreenchange', syncFullscreenState))
+function handleSimulatorShortcut(event: KeyboardEvent) {
+  const target = event.target as HTMLElement | null
+  const isEditing = target instanceof HTMLInputElement
+    || target instanceof HTMLTextAreaElement
+    || target instanceof HTMLSelectElement
+    || target?.isContentEditable
+  if (isEditing || !event.shiftKey || event.ctrlKey || event.metaKey || event.altKey || event.code !== 'KeyP') return
+  event.preventDefault()
+  showHandSimulator.value = true
+}
+
+onMounted(() => {
+  document.addEventListener('fullscreenchange', syncFullscreenState)
+  window.addEventListener('keydown', handleSimulatorShortcut)
+})
+onBeforeUnmount(() => {
+  document.removeEventListener('fullscreenchange', syncFullscreenState)
+  window.removeEventListener('keydown', handleSimulatorShortcut)
+})
 </script>
 
 <style scoped>

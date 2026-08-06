@@ -1,5 +1,5 @@
-interface Card { rank: number; suit: string }
-interface HandRank { category: number; tiebreakers: number[] }
+export interface Card { rank: number; suit: string }
+export interface HandRank { category: number; tiebreakers: number[] }
 type CompareResult = -1 | 0 | 1
 
 const RANK_MAP: Record<string, number> = {
@@ -7,19 +7,19 @@ const RANK_MAP: Record<string, number> = {
   T: 10, J: 11, Q: 12, K: 13, A: 14,
 }
 
-const HAND_CATEGORY_LABELS: Record<number, string> = {
+export const HAND_CATEGORY_LABELS: Record<number, string> = {
   9: '同花顺', 8: '四条', 7: '葫芦', 6: '同花',
   5: '顺子', 4: '三条', 3: '两对', 2: '一对', 1: '高牌',
 }
 
-function parseCard(card: string): Card | null {
+export function parseCard(card: string): Card | null {
   if (!card || card.length < 2) return null
   const rank = RANK_MAP[card[0]]
   if (!rank) return null
   return { rank, suit: card[1] }
 }
 
-function parseCards(cards: string): Card[] {
+export function parseCards(cards: string): Card[] {
   if (!cards) return []
   const parts = cards.match(/.{2}/g) || []
   return parts.map(parseCard).filter((c): c is Card => c !== null)
@@ -66,7 +66,7 @@ function evaluate5(cards: Card[]): HandRank {
   return { category: 1, tiebreakers: ranks }
 }
 
-function evaluateBest(cards: Card[]): HandRank {
+export function evaluateBest(cards: Card[]): HandRank {
   if (cards.length <= 5) return evaluate5(cards.length === 5 ? cards : [...cards, ...Array(5 - cards.length).fill({ rank: 0, suit: '?' })])
   const combos = combinations(cards, 5)
   let best: HandRank | null = null
@@ -77,7 +77,7 @@ function evaluateBest(cards: Card[]): HandRank {
   return best!
 }
 
-function compareRank(a: HandRank, b: HandRank): CompareResult {
+export function compareRank(a: HandRank, b: HandRank): CompareResult {
   if (a.category !== b.category) return a.category > b.category ? 1 : -1
   for (let i = 0; i < Math.max(a.tiebreakers.length, b.tiebreakers.length); i++) {
     const av = a.tiebreakers[i] ?? 0
