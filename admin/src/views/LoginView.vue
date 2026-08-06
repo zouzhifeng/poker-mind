@@ -29,8 +29,10 @@
 import { ref, reactive } from 'vue'
 import { useRouter } from 'vue-router'
 import * as adminApi from '../api/admin'
+import { useAdminAuthStore } from '../stores/auth'
 
 const router = useRouter()
+const authStore = useAdminAuthStore()
 const form = reactive({ username: '', password: '' })
 const loading = ref(false)
 const error = ref('')
@@ -40,12 +42,12 @@ async function handleLogin() {
   loading.value = true
   try {
     const result = await adminApi.login(form.username, form.password)
-    if (result.user.role !== 'admin') {
-      error.value = '无管理员权限'
+    const hasAdminAccess = (result.user.permissions || []).some((p: string) => p.startsWith('admin:'))
+    if (!hasAdminAccess) {
+      error.value = '无后台管理权限'
       return
     }
-    localStorage.setItem('admin_token', result.token)
-    localStorage.setItem('admin_user', JSON.stringify(result.user))
+    authStore.setSession(result.token, result.user)
     router.push('/')
   } catch (err: any) {
     error.value = err.response?.data?.error || '登录失败'

@@ -20,9 +20,19 @@ export interface AdminRole {
   _count?: { users: number }
 }
 
-export interface PagePermission {
+export interface PermissionItem {
   code: string
   name: string
+}
+
+export interface PermissionGroup {
+  group: string
+  items: readonly PermissionItem[]
+}
+
+export interface RoleListResponse {
+  roles: AdminRole[]
+  permissionGroups: PermissionGroup[]
 }
 
 export interface UserListResponse {
@@ -54,7 +64,7 @@ export async function resetPassword(id: string, password: string): Promise<void>
   await apiClient.post(`/admin/users/${id}/reset-password`, { password })
 }
 
-export async function fetchRoles(): Promise<{ roles: AdminRole[]; pages: PagePermission[] }> {
+export async function fetchRoles(): Promise<RoleListResponse> {
   const { data } = await apiClient.get('/admin/roles')
   return data
 }

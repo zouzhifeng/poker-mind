@@ -1,4 +1,5 @@
 import { createRouter, createWebHistory } from 'vue-router'
+import { useAdminAuthStore } from '../stores/auth'
 
 const router = createRouter({
   history: createWebHistory(),
@@ -7,39 +8,47 @@ const router = createRouter({
       path: '/login',
       name: 'Login',
       component: () => import('../views/LoginView.vue'),
+      meta: { guest: true },
     },
     {
       path: '/',
       name: 'Dashboard',
       component: () => import('../views/DashboardView.vue'),
+      meta: { permission: 'admin:menu:dashboard' },
     },
     {
       path: '/users',
       name: 'UserList',
       component: () => import('../views/UserListView.vue'),
+      meta: { permission: 'admin:menu:user' },
     },
     {
       path: '/users/new',
       name: 'UserCreate',
       component: () => import('../views/UserCreateView.vue'),
+      meta: { permission: 'admin:user:create' },
     },
     {
       path: '/roles',
       name: 'RoleList',
       component: () => import('../views/RoleListView.vue'),
+      meta: { permission: 'admin:menu:role' },
     },
     {
       path: '/ai-analysis-logs',
       name: 'AiAnalysisLogList',
       component: () => import('../views/AiAnalysisLogListView.vue'),
+      meta: { permission: 'admin:ai-logs:view' },
     },
   ],
 })
 
 router.beforeEach((to) => {
-  const token = localStorage.getItem('admin_token')
-  if (to.path === '/login') return true
-  if (!token) return '/login'
+  const authStore = useAdminAuthStore()
+  if (to.meta.guest) return true
+  if (!authStore.isAuthenticated) return '/login'
+  const permission = to.meta.permission as string | undefined
+  if (permission && !authStore.hasPermission(permission)) return '/'
   return true
 })
 

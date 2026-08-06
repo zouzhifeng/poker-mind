@@ -23,9 +23,18 @@ const PRESET_TAGS = [
 
 async function main() {
   console.log('Seeding roles...')
+  const allPermissions = [
+    'players', 'hand-records', 'battle', 'share', 'settings',
+    'feature:ai-analysis',
+    'admin:menu:dashboard', 'admin:menu:user', 'admin:menu:role', 'admin:menu:ai-logs',
+    'admin:user:create', 'admin:user:update', 'admin:user:reset-pwd',
+    'admin:role:create', 'admin:role:update', 'admin:role:delete',
+    'admin:ai-logs:view',
+  ]
   const roles = [
-    { code: 'admin', name: '管理员', permissions: ['players', 'hand-records', 'battle', 'share', 'settings'], isSystem: true },
-    { code: 'vip', name: 'VIP', permissions: ['players', 'hand-records', 'battle', 'share', 'settings'], isSystem: true },
+    { code: 'super-admin', name: '超级管理员', permissions: allPermissions, isSystem: true },
+    { code: 'admin', name: '管理员', permissions: allPermissions, isSystem: true },
+    { code: 'vip', name: 'VIP', permissions: ['players', 'hand-records', 'battle', 'share', 'settings', 'feature:ai-analysis'], isSystem: true },
     { code: 'user', name: '普通用户', permissions: ['hand-records', 'settings'], isSystem: true },
   ]
   for (const role of roles) {

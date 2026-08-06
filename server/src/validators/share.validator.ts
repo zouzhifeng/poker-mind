@@ -1,5 +1,5 @@
 import { z } from 'zod'
-import { PAGE_PERMISSION_CODES } from '../constants/permissions'
+import { ALL_PERMISSION_CODES } from '../constants/permissions'
 
 const roleCodeSchema = z.string()
   .min(2, '角色编码至少2位')
@@ -26,10 +26,10 @@ export const resetPasswordSchema = z.object({
 export const createRoleSchema = z.object({
   code: roleCodeSchema,
   name: z.string().min(1, '角色名称不能为空').max(50),
-  permissions: z.array(z.enum(PAGE_PERMISSION_CODES)).default([]),
+  permissions: z.array(z.enum(ALL_PERMISSION_CODES)).default([]),
 })
 
 export const updateRoleSchema = z.object({
   name: z.string().min(1, '角色名称不能为空').max(50).optional(),
-  permissions: z.array(z.enum(PAGE_PERMISSION_CODES)).optional(),
+  permissions: z.array(z.enum(ALL_PERMISSION_CODES)).optional(),
 })

@@ -7,9 +7,9 @@
           <h1 class="text-lg font-bold">账号管理</h1>
         </div>
         <div class="flex items-center gap-3">
-          <router-link to="/roles" class="border border-purple-200 bg-purple-50 text-purple-700 px-4 py-1.5 rounded-lg text-sm hover:bg-purple-100">角色管理</router-link>
-          <router-link to="/ai-analysis-logs" class="border border-teal-200 bg-teal-50 text-teal-700 px-4 py-1.5 rounded-lg text-sm hover:bg-teal-100">AI 分析日志</router-link>
-          <router-link to="/users/new" class="bg-blue-600 text-white px-4 py-1.5 rounded-lg text-sm hover:bg-blue-700">创建账号</router-link>
+          <router-link v-if="authStore.hasPermission('admin:menu:role')" to="/roles" class="border border-purple-200 bg-purple-50 text-purple-700 px-4 py-1.5 rounded-lg text-sm hover:bg-purple-100">角色管理</router-link>
+          <router-link v-if="authStore.hasPermission('admin:ai-logs:view')" to="/ai-analysis-logs" class="border border-teal-200 bg-teal-50 text-teal-700 px-4 py-1.5 rounded-lg text-sm hover:bg-teal-100">AI 分析日志</router-link>
+          <router-link v-if="authStore.hasPermission('admin:user:create')" to="/users/new" class="bg-blue-600 text-white px-4 py-1.5 rounded-lg text-sm hover:bg-blue-700">创建账号</router-link>
         </div>
       </div>
     </div>
@@ -32,6 +32,7 @@
               <td class="px-4 py-3">{{ user.nickname }}</td>
               <td class="px-4 py-3">
                 <select
+                  v-if="authStore.hasPermission('admin:user:update')"
                   v-model="user.role"
                   class="border border-gray-300 rounded-md px-2 py-1 text-xs bg-white disabled:bg-gray-100 disabled:text-gray-400"
                   :disabled="user.id === currentAdminId"
@@ -39,6 +40,7 @@
                 >
                   <option v-for="role in roles" :key="role.code" :value="role.code">{{ role.name }}</option>
                 </select>
+                <span v-else class="text-xs text-gray-600">{{ user.roleName }}</span>
               </td>
               <td class="px-4 py-3">
                 <span class="text-xs px-2 py-0.5 rounded-full" :class="user.status === 'active' ? 'bg-green-100 text-green-700' : 'bg-red-100 text-red-700'">
@@ -48,12 +50,16 @@
               <td class="px-4 py-3 text-gray-500">{{ formatDate(user.createdAt) }}</td>
               <td class="px-4 py-3">
                 <div class="flex gap-2">
-                  <button
-                    class="text-xs hover:underline"
-                    :class="user.status === 'active' ? 'text-red-600' : 'text-green-600'"
-                    @click="toggleStatus(user)"
-                  >{{ user.status === 'active' ? '禁用' : '启用' }}</button>
-                  <button class="text-xs text-blue-600 hover:underline" @click="showReset(user)">重置密码</button>
+                  <template v-if="authStore.hasPermission('admin:user:update')">
+                    <button
+                      class="text-xs hover:underline"
+                      :class="user.status === 'active' ? 'text-red-600' : 'text-green-600'"
+                      @click="toggleStatus(user)"
+                    >{{ user.status === 'active' ? '禁用' : '启用' }}</button>
+                  </template>
+                  <template v-if="authStore.hasPermission('admin:user:reset-pwd')">
+                    <button class="text-xs text-blue-600 hover:underline" @click="showReset(user)">重置密码</button>
+                  </template>
                 </div>
               </td>
             </tr>
@@ -82,8 +88,10 @@ import { useRouter } from 'vue-router'
 import * as adminApi from '../api/admin'
 import type { AdminUser } from '../api/admin'
 import type { AdminRole } from '../api/admin'
+import { useAdminAuthStore } from '../stores/auth'
 
 const router = useRouter()
+const authStore = useAdminAuthStore()
 const users = ref<AdminUser[]>([])
 const roles = ref<AdminRole[]>([])
 const resetUser = ref<AdminUser | null>(null)

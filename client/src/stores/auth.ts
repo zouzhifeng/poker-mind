@@ -3,7 +3,7 @@ import { ref, computed } from 'vue'
 import * as authApi from '../api/auth'
 import type { UserInfo } from '../api/auth'
 import { DEFAULT_PERMISSION_PATHS } from '../constants/permissions'
-import type { PagePermission } from '../constants/permissions'
+import type { PermissionCode } from '../constants/permissions'
 
 export const useAuthStore = defineStore('auth', () => {
   const token = ref<string | null>(localStorage.getItem('token'))
@@ -20,7 +20,7 @@ export const useAuthStore = defineStore('auth', () => {
   const defaultAccessPath = computed(() => DEFAULT_PERMISSION_PATHS
     .find((item) => user.value?.permissions?.includes(item.permission))?.path || '/forbidden')
 
-  function hasPermission(permission: PagePermission) {
+  function hasPermission(permission: PermissionCode) {
     return Boolean(user.value?.permissions?.includes(permission))
   }
 

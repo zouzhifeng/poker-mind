@@ -7,7 +7,7 @@ import {
   createRoleSchema,
   updateRoleSchema,
 } from '../validators/share.validator'
-import { PAGE_PERMISSIONS } from '../constants/permissions'
+import { ALL_PERMISSIONS } from '../constants/permissions'
 import { AuthRequest } from '../middleware/auth'
 
 export async function listUsers(req: AuthRequest, res: Response, next: NextFunction) {
@@ -55,7 +55,7 @@ export async function resetPassword(req: AuthRequest, res: Response, next: NextF
 export async function listRoles(_req: AuthRequest, res: Response, next: NextFunction) {
   try {
     const roles = await adminService.listRoles()
-    res.json({ roles, pages: PAGE_PERMISSIONS })
+    res.json({ roles, permissionGroups: ALL_PERMISSIONS })
   } catch (err) { next(err) }
 }
 

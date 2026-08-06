@@ -126,6 +126,11 @@ export function parseAiHandReport(content: string): AiHandReport {
 const confidenceLabels = { low: '低', medium: '中', high: '高' } as const
 const streetLabels: Record<string, string> = { preflop: '翻前', flop: '翻牌', turn: '转牌', river: '河牌' }
 
+/** 给裸数字注码补上 bb 单位（"8" → "8bb"；已带单位或含其他文字则原样返回） */
+function withBbUnit(value: string): string {
+  return /^\d+(\.\d+)?$/.test(value.trim()) ? `${value.trim()}bb` : value
+}
+
 export function reportToMarkdown(report: AiHandReport) {
   const lines = [
     '# AI 牌谱复盘',
@@ -144,7 +149,7 @@ export function reportToMarkdown(report: AiHandReport) {
       `- 对手范围推测：${street.rangeEstimate}`,
       `- 推荐动作：${street.recommendedAction}`,
     )
-    if (street.betSizing) lines.push(`- 推荐尺度：${street.betSizing}`)
+    if (street.betSizing) lines.push(`- 推荐尺度：${withBbUnit(street.betSizing)}`)
     lines.push(`- 理由：${street.reasoning}`)
     if (street.alternatives.length) lines.push(`- 备选：${street.alternatives.join('；')}`)
   })
@@ -160,7 +165,22 @@ export function reportToMarkdown(report: AiHandReport) {
 }
 
 function buildPrompts(context: SafeHandContext) {
-  const systemPrompt = `你是专业的德州扑克现金桌牌后复盘助手。请基于用户提供的牌谱输出严格 JSON，不要输出 Markdown 或 JSON 之外的文字。你不是 GTO Solver，不得伪造精确 EV、胜率或求解器频率；信息不足时写入 uncertainties。必须对实际出现的每条街逐街分析，并给出该街对手范围推测。评分范围 0-100。JSON 结构示例：{"summary":"整体总结","overallScore":75,"confidence":"medium","streetReviews":[{"street":"preflop","assessment":"评价","rangeEstimate":"范围推测","recommendedAction":"推荐动作","betSizing":null,"reasoning":"理由","alternatives":[]}],"keyMistakes":[],"recommendedLine":[],"uncertainties":[]}`
+  const systemPrompt = [
+    '你是专业的无限注德州扑克现金桌牌后复盘助手。请基于用户提供的牌谱输出严格 JSON，不要输出 Markdown 或 JSON 之外的任何文字。',
+    '',
+    '【硬性规则】',
+    '1. 只能基于牌谱中提供的信息分析。牌谱未提供的信息（如对手底牌、双方实际摊牌结果、对手打法倾向）一律不得编造或断言。',
+    '2. 禁止断言最终胜负。除非牌谱的 result 字段明确给出了结果，否则不得写"获胜/输掉"，只描述行动与观察。',
+    '3. 禁止断言对手的具体底牌或具体牌型（如"对手是 KQ"）。范围推测只能用概率性语言（如"对手范围中可能包含……"），并写入 uncertainties。',
+    '4. 每条街必须先如实复述实际行动线（谁、在什么位置、做了什么动作、下注多少 BB），再给出评价和推荐动作。实际动作与推荐动作必须明确区分。',
+    '5. 所有注码必须以 BB 为单位书写并带单位，例如"下注 8bb"、"加注到 20bb"、"跟注 100bb"。禁止出现无单位的裸数字注码（如"下注 8"）。',
+    '6. 必须先校验行动线、底池与剩余后手是否存在矛盾（如注码与筹码量对不上、底池计算不一致）；发现矛盾时必须明确指出，并在 uncertainties 中说明无法确定的部分。',
+    '7. 你不是 GTO Solver，不得伪造精确 EV、胜率或求解器频率；无法确定的信息一律写入 uncertainties。',
+    '8. 只对实际出现的街（有行动记录的街）逐街分析。',
+    '',
+    '评分范围 0-100，confidence 只能是 low/medium/high。',
+    'JSON 结构示例：{"summary":"整体总结","overallScore":75,"confidence":"medium","streetReviews":[{"street":"preflop","assessment":"评价（须先复述实际动作）","rangeEstimate":"对手范围推测（概率性语言）","recommendedAction":"推荐动作（带 bb 单位）","betSizing":"推荐尺度，如 12bb 或 null","reasoning":"理由","alternatives":[]}],"keyMistakes":[],"recommendedLine":[],"uncertainties":[]}',
+  ].join('\n')
   const userPrompt = `请复盘以下匿名化牌谱并只输出 JSON：\n${JSON.stringify(context)}`
   return { systemPrompt, userPrompt }
 }

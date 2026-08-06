@@ -32,7 +32,7 @@
 
       <HandActionPreview class="mb-4" :record="store.current" />
 
-      <AiHandReview :hand-record-id="store.current.id" />
+      <AiHandReview v-if="authStore.hasPermission('feature:ai-analysis')" :hand-record-id="store.current.id" />
 
       <n-card class="mb-4">
         <div class="space-y-4">
@@ -99,6 +99,7 @@ import { computed, onMounted } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { NCard, NButton, NPopconfirm, useMessage } from 'naive-ui'
 import { useHandRecordStore } from '../stores/handRecord'
+import { useAuthStore } from '../stores/auth'
 import HandMdExporter from '../components/hand/HandMdExporter.vue'
 import HandActionPreview from '../components/hand/HandActionPreview.vue'
 import AiHandReview from '../components/hand/AiHandReview.vue'
@@ -109,6 +110,7 @@ const route = useRoute()
 const router = useRouter()
 const store = useHandRecordStore()
 const msg = useMessage()
+const authStore = useAuthStore()
 
 const streetLabels: Record<string, string> = { preflop: '翻前', flop: '翻牌', turn: '转牌', river: '河牌' }
 const positionLabels: Record<string, string> = {
