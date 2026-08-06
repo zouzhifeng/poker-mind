@@ -129,6 +129,7 @@ export async function listAiAnalysisLogs(params: {
         model: true,
         promptVersion: true,
         error: true,
+        rawResponse: true,
         durationMs: true,
         inputTokens: true,
         outputTokens: true,

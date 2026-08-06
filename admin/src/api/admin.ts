@@ -80,6 +80,7 @@ export interface AiAnalysisLog {
   model: string
   promptVersion: string
   error: string | null
+  rawResponse: string | null
   durationMs: number | null
   inputTokens: number | null
   outputTokens: number | null

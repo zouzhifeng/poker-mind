@@ -124,6 +124,11 @@
             <div class="text-sm font-medium text-gray-700 mb-1">错误信息</div>
             <pre class="bg-red-50 border border-red-200 rounded-lg p-3 text-xs text-red-700 whitespace-pre-wrap">{{ detail.error || '（无错误）' }}</pre>
           </div>
+
+          <div v-if="detail.rawResponse">
+            <div class="text-sm font-medium text-gray-700 mb-1">AI 原始返回</div>
+            <pre class="bg-gray-50 border border-gray-200 rounded-lg p-3 text-xs text-gray-700 whitespace-pre-wrap max-h-72 overflow-y-auto">{{ detail.rawResponse }}</pre>
+          </div>
         </div>
       </div>
     </div>

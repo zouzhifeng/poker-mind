@@ -110,13 +110,17 @@ export function parseAiHandReport(content: string): AiHandReport {
   try {
     parsed = JSON.parse(content)
   } catch {
-    throw new Error('AI 返回格式无法解析')
+    throw new Error(`AI 返回格式无法解析（非合法 JSON）。AI 原始返回（前 2000 字符）：\n${content.slice(0, 2000)}`)
   }
-  try {
-    return aiHandReportSchema.parse(parsed)
-  } catch {
-    throw new Error('AI 返回的报告结构不完整，请重新分析')
+  const parsedReport = aiHandReportSchema.safeParse(parsed)
+  if (!parsedReport.success) {
+    const issues = parsedReport.error.issues
+      .slice(0, 10)
+      .map((issue) => `${issue.path.join('.') || '(root)'}: ${issue.message}`)
+      .join('\n')
+    throw new Error(`AI 返回的报告结构不完整，请重新分析。校验失败字段：\n${issues}\n\nAI 原始返回（前 2000 字符）：\n${content.slice(0, 2000)}`)
   }
+  return parsedReport.data
 }
 
 const confidenceLabels = { low: '低', medium: '中', high: '高' } as const
@@ -172,6 +176,7 @@ function publicAnalysis(analysis: any) {
     result: analysis.result,
     markdown: analysis.markdown,
     error: analysis.error,
+    rawResponse: analysis.rawResponse,
     durationMs: analysis.durationMs,
     inputTokens: analysis.inputTokens,
     outputTokens: analysis.outputTokens,
@@ -245,11 +250,13 @@ async function processAnalysis(id: string) {
   const analysis = await prisma.handAiAnalysis.findUnique({ where: { id } })
   if (!analysis) return
   const started = Date.now()
+  let rawResponse: string | null = null
   try {
     const { context, inputHash } = await contextAndHash(analysis.userId, analysis.handRecordId)
     if (inputHash !== analysis.inputHash) throw new Error('牌谱已修改，请重新发起复盘')
     const { systemPrompt, userPrompt } = buildPrompts(context)
     const response = await requestAiReview(systemPrompt, userPrompt)
+    rawResponse = response.content
     const report = parseAiHandReport(response.content)
     await prisma.handAiAnalysis.update({
       where: { id },
@@ -258,6 +265,7 @@ async function processAnalysis(id: string) {
         result: report as Prisma.InputJsonValue,
         markdown: reportToMarkdown(report),
         error: null,
+        rawResponse,
         durationMs: Date.now() - started,
         inputTokens: response.inputTokens,
         outputTokens: response.outputTokens,
@@ -271,7 +279,13 @@ async function processAnalysis(id: string) {
       : 'AI 复盘失败，请稍后重试'
     await prisma.handAiAnalysis.updateMany({
       where: { id },
-      data: { status: 'failed', error: message, durationMs: Date.now() - started, completedAt: new Date() },
+      data: {
+        status: 'failed',
+        error: message,
+        rawResponse,
+        durationMs: Date.now() - started,
+        completedAt: new Date(),
+      },
     })
   }
 }
