@@ -32,6 +32,8 @@
 
       <HandActionPreview class="mb-4" :record="store.current" />
 
+      <AiHandReview :hand-record-id="store.current.id" />
+
       <n-card class="mb-4">
         <div class="space-y-4">
           <div v-for="street in ['preflop', 'flop', 'turn', 'river']" :key="street">
@@ -99,6 +101,7 @@ import { NCard, NButton, NPopconfirm, useMessage } from 'naive-ui'
 import { useHandRecordStore } from '../stores/handRecord'
 import HandMdExporter from '../components/hand/HandMdExporter.vue'
 import HandActionPreview from '../components/hand/HandActionPreview.vue'
+import AiHandReview from '../components/hand/AiHandReview.vue'
 import { getHandActionLabel } from '../utils/handAction'
 import { autoCompareHands, type HandResult } from '../utils/handEvaluator'
 

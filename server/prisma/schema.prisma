@@ -21,6 +21,7 @@ model User {
   tags             Tag[]
   favorites        FavoritePlayer[]
   handRecords      HandRecord[]
+  handAiAnalyses   HandAiAnalysis[]
   hiddenPresetTags HiddenPresetTag[]
   roleRecord       Role              @relation(fields: [role], references: [code], onDelete: Restrict, onUpdate: Cascade)
 
@@ -151,6 +152,7 @@ model HandRecord {
   streets      HandStreet[]
   opponents    HandOpponent[]
   participants HandParticipant[]
+  aiAnalyses   HandAiAnalysis[]
 
   @@index([userId])
   @@index([playerId])
@@ -158,6 +160,37 @@ model HandRecord {
   @@index([userId, createdAt])
   @@index([userId, playerId, createdAt])
   @@map("hand_records")
+}
+
+model HandAiAnalysis {
+  id            String    @id @default(uuid())
+  userId        String
+  handRecordId  String
+  status        String    @default("pending") @db.VarChar(20)
+  inputHash     String    @db.VarChar(64)
+  provider      String    @db.VarChar(30)
+  model         String    @db.VarChar(100)
+  promptVersion String    @default("v1") @db.VarChar(20)
+  result        Json?
+  markdown      String?   @db.Text
+  error         String?   @db.Text
+  durationMs    Int?
+  inputTokens   Int?
+  outputTokens  Int?
+  attempts      Int       @default(0)
+  startedAt     DateTime?
+  completedAt   DateTime?
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+
+  user       User       @relation(fields: [userId], references: [id], onDelete: Cascade)
+  handRecord HandRecord @relation(fields: [handRecordId], references: [id], onDelete: Cascade)
+
+  @@unique([handRecordId, inputHash])
+  @@index([userId, status])
+  @@index([handRecordId, createdAt])
+  @@index([status, createdAt])
+  @@map("hand_ai_analyses")
 }
 
 model HandStreet {

@@ -58,6 +58,47 @@ export interface HandRecordListResponse {
   total: number
 }
 
+export type AiAnalysisStatus = 'pending' | 'running' | 'completed' | 'failed'
+export type AiConfidence = 'low' | 'medium' | 'high'
+
+export interface AiStreetReview {
+  street: 'preflop' | 'flop' | 'turn' | 'river'
+  assessment: string
+  rangeEstimate: string
+  recommendedAction: string
+  betSizing: string | null
+  reasoning: string
+  alternatives: string[]
+}
+
+export interface AiHandReport {
+  summary: string
+  overallScore: number
+  confidence: AiConfidence
+  streetReviews: AiStreetReview[]
+  keyMistakes: string[]
+  recommendedLine: string[]
+  uncertainties: string[]
+}
+
+export interface HandAiAnalysis {
+  id: string
+  handRecordId: string
+  status: AiAnalysisStatus
+  provider: string
+  model: string
+  promptVersion: string
+  result: AiHandReport | null
+  markdown: string | null
+  error: string | null
+  durationMs: number | null
+  inputTokens: number | null
+  outputTokens: number | null
+  createdAt: string
+  updatedAt: string
+  completedAt: string | null
+}
+
 export interface CreateHandRecordData {
   hand: string
   playerId?: string | null
@@ -103,4 +144,23 @@ export async function updateHandRecord(id: string, body: UpdateHandRecordData): 
 
 export async function deleteHandRecord(id: string): Promise<void> {
   await apiClient.delete(`/hand-records/${id}`)
+}
+
+export async function fetchHandAiAnalysis(id: string): Promise<HandAiAnalysis | null> {
+  try {
+    const { data } = await apiClient.get(`/hand-records/${id}/ai-analysis`)
+    return data
+  } catch (error: any) {
+    if (error.response?.status === 404) return null
+    throw error
+  }
+}
+
+export async function startHandAiAnalysis(id: string): Promise<HandAiAnalysis> {
+  const { data } = await apiClient.post(`/hand-records/${id}/ai-analysis`)
+  return data
+}
+
+export async function deleteHandAiAnalysis(id: string): Promise<void> {
+  await apiClient.delete(`/hand-records/${id}/ai-analysis`)
 }

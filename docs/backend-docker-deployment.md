@@ -79,6 +79,12 @@ POSTGRES_DB=poker_mind
 JWT_SECRET=<生成的 JWT 强密钥>
 JWT_EXPIRES_IN=7d
 ADMIN_INIT_PASSWORD=<生成的管理员初始强密码>
+AI_ENABLED=true
+AI_PROVIDER=deepseek
+AI_BASE_URL=https://api.deepseek.com
+AI_MODEL=deepseek-v4-flash
+AI_TIMEOUT_MS=90000
+AI_MAX_OUTPUT_TOKENS=8000
 ```
 
 设置严格权限：
@@ -93,6 +99,30 @@ sudo chmod 600 /opt/poker-mind/.env
 ```bash
 openssl rand -hex 24
 openssl rand -hex 32
+```
+
+### 配置 AI 复盘密钥
+
+AI API Key 不写入 `.env`、Compose、镜像或 Git。先在宿主机创建只允许
+`root` 读取的密钥文件：
+
+```bash
+sudo install -d -m 700 -o root -g root /opt/poker-mind/secrets
+sudo install -m 600 -o root -g root /dev/null /opt/poker-mind/secrets/ai_api_key
+read -rsp '请输入 AI API Key：' AI_API_KEY_VALUE
+printf '\n'
+printf '%s' "$AI_API_KEY_VALUE" | sudo tee /opt/poker-mind/secrets/ai_api_key >/dev/null
+unset AI_API_KEY_VALUE
+sudo stat -c '%U:%G %a %n' /opt/poker-mind/secrets/ai_api_key
+```
+
+部署时该文件会以只读方式挂载到 API 容器的
+`/run/secrets/ai_api_key`。不要使用 `cat` 检查内容，也不要在命令行中直接
+写出真实 Key。轮换密钥后重启 API 容器即可生效：
+
+```bash
+cd /opt/poker-mind
+sudo docker compose --env-file .env -f docker-compose.server.yml restart api
 ```
 
 ### 4. 首次发布
