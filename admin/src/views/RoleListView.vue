@@ -9,9 +9,12 @@
             <p class="text-xs text-gray-400">配置角色能够访问的前台页面</p>
           </div>
         </div>
-        <button class="bg-blue-600 text-white px-4 py-1.5 rounded-lg text-sm hover:bg-blue-700" @click="openCreate">
-          添加角色
-        </button>
+        <div class="flex items-center gap-3">
+          <router-link to="/ai-analysis-logs" class="border border-teal-200 bg-teal-50 text-teal-700 px-4 py-1.5 rounded-lg text-sm hover:bg-teal-100">AI 分析日志</router-link>
+          <button class="bg-blue-600 text-white px-4 py-1.5 rounded-lg text-sm hover:bg-blue-700" @click="openCreate">
+            添加角色
+          </button>
+        </div>
       </div>
     </div>
 

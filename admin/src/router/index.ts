@@ -28,6 +28,11 @@ const router = createRouter({
       name: 'RoleList',
       component: () => import('../views/RoleListView.vue'),
     },
+    {
+      path: '/ai-analysis-logs',
+      name: 'AiAnalysisLogList',
+      component: () => import('../views/AiAnalysisLogListView.vue'),
+    },
   ],
 })
 

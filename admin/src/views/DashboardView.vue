@@ -6,6 +6,7 @@
         <div class="flex gap-3">
           <router-link to="/users" class="text-sm text-gray-600 hover:text-gray-900">账号管理</router-link>
           <router-link to="/roles" class="text-sm text-gray-600 hover:text-gray-900">角色管理</router-link>
+          <router-link to="/ai-analysis-logs" class="text-sm text-gray-600 hover:text-gray-900">AI 分析日志</router-link>
           <button class="text-sm text-gray-500 hover:text-gray-700" @click="logout">退出</button>
         </div>
       </div>

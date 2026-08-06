@@ -8,6 +8,7 @@
         </div>
         <div class="flex items-center gap-3">
           <router-link to="/roles" class="border border-purple-200 bg-purple-50 text-purple-700 px-4 py-1.5 rounded-lg text-sm hover:bg-purple-100">角色管理</router-link>
+          <router-link to="/ai-analysis-logs" class="border border-teal-200 bg-teal-50 text-teal-700 px-4 py-1.5 rounded-lg text-sm hover:bg-teal-100">AI 分析日志</router-link>
           <router-link to="/users/new" class="bg-blue-600 text-white px-4 py-1.5 rounded-lg text-sm hover:bg-blue-700">创建账号</router-link>
         </div>
       </div>

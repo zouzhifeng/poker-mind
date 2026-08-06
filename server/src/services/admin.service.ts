@@ -106,3 +106,45 @@ export async function deleteRole(code: string) {
   if (role._count.users > 0) throw new Error('该角色仍有用户，不能删除')
   await prisma.role.delete({ where: { code } })
 }
+
+export async function listAiAnalysisLogs(params: {
+  page: number
+  pageSize: number
+  status?: string
+  username?: string
+}) {
+  const where: any = {}
+  if (params.status) where.status = params.status
+  if (params.username) {
+    where.user = { username: { contains: params.username, mode: 'insensitive' } }
+  }
+
+  const [items, total] = await Promise.all([
+    prisma.handAiAnalysis.findMany({
+      where,
+      select: {
+        id: true,
+        status: true,
+        provider: true,
+        model: true,
+        promptVersion: true,
+        error: true,
+        durationMs: true,
+        inputTokens: true,
+        outputTokens: true,
+        attempts: true,
+        createdAt: true,
+        updatedAt: true,
+        completedAt: true,
+        user: { select: { id: true, username: true, nickname: true } },
+        handRecord: { select: { id: true, hand: true, position: true, flop: true, turn: true, river: true } },
+      },
+      orderBy: { createdAt: 'desc' },
+      skip: (params.page - 1) * params.pageSize,
+      take: params.pageSize,
+    }),
+    prisma.handAiAnalysis.count({ where }),
+  ])
+
+  return { items, total }
+}

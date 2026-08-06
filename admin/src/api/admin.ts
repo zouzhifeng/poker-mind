@@ -72,3 +72,36 @@ export async function updateRole(code: string, body: { name?: string; permission
 export async function deleteRole(code: string): Promise<void> {
   await apiClient.delete(`/admin/roles/${code}`)
 }
+
+export interface AiAnalysisLog {
+  id: string
+  status: string
+  provider: string
+  model: string
+  promptVersion: string
+  error: string | null
+  durationMs: number | null
+  inputTokens: number | null
+  outputTokens: number | null
+  attempts: number
+  createdAt: string
+  updatedAt: string
+  completedAt: string | null
+  user: { id: string; username: string; nickname: string }
+  handRecord: { id: string; hand: string; position: string; flop: string | null; turn: string | null; river: string | null }
+}
+
+export interface AiAnalysisLogResponse {
+  items: AiAnalysisLog[]
+  total: number
+}
+
+export async function fetchAiAnalysisLogs(params: {
+  page?: number
+  pageSize?: number
+  status?: string
+  username?: string
+} = {}): Promise<AiAnalysisLogResponse> {
+  const { data } = await apiClient.get('/admin/ai-analysis-logs', { params })
+  return data
+}

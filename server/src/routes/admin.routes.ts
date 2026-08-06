@@ -16,5 +16,6 @@ router.get('/roles', adminController.listRoles)
 router.post('/roles', adminController.createRole)
 router.put('/roles/:code', adminController.updateRole)
 router.delete('/roles/:code', adminController.deleteRole)
+router.get('/ai-analysis-logs', adminController.listAiAnalysisLogs)
 
 export default router
