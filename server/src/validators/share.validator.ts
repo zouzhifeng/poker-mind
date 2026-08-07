@@ -33,3 +33,16 @@ export const updateRoleSchema = z.object({
   name: z.string().min(1, '角色名称不能为空').max(50).optional(),
   permissions: z.array(z.enum(ALL_PERMISSION_CODES)).optional(),
 })
+
+export const createAdminUserSchema = z.object({
+  username: z.string().min(1, '用户名不能为空').max(50),
+  nickname: z.string().min(1, '昵称不能为空').max(50),
+  password: z.string().min(6, '密码至少6位'),
+  permissions: z.array(z.string()).default([]),
+})
+
+export const updateAdminUserSchema = z.object({
+  nickname: z.string().min(1).max(50).optional(),
+  status: z.enum(['active', 'disabled']).optional(),
+  permissions: z.array(z.string()).optional(),
+})

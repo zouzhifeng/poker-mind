@@ -23,9 +23,9 @@ export const useAdminAuthStore = defineStore('adminAuth', () => {
 
   function setSession(newToken: string, newUser: any) {
     token.value = newToken
-    user.value = newUser
+    user.value = { ...newUser, role: 'admin' }
     localStorage.setItem('admin_token', newToken)
-    localStorage.setItem('admin_user', JSON.stringify(newUser))
+    localStorage.setItem('admin_user', JSON.stringify(user.value))
   }
 
   function logout() {

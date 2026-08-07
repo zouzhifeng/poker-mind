@@ -3,7 +3,7 @@
     <div class="bg-white shadow">
       <div class="max-w-6xl mx-auto px-4 py-3 flex items-center gap-4">
         <router-link to="/users" class="text-sm text-gray-500 hover:text-gray-700">← 返回</router-link>
-        <h1 class="text-lg font-bold">创建账号</h1>
+        <h1 class="text-lg font-bold">创建前台账号</h1>
       </div>
     </div>
     <div class="max-w-2xl mx-auto px-4 py-8">

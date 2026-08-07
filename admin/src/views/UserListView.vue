@@ -4,9 +4,13 @@
       <div class="max-w-6xl mx-auto px-4 py-3 flex items-center justify-between">
         <div class="flex items-center gap-4">
           <router-link to="/" class="text-sm text-gray-500 hover:text-gray-700">← 返回</router-link>
-          <h1 class="text-lg font-bold">账号管理</h1>
+          <div>
+            <h1 class="text-lg font-bold">前台账号管理</h1>
+            <p class="text-xs text-gray-400">管理前台用户的账号、角色与状态</p>
+          </div>
         </div>
         <div class="flex items-center gap-3">
+          <router-link v-if="authStore.hasPermission('admin:menu:admin-user')" to="/admin-users" class="border border-indigo-200 bg-indigo-50 text-indigo-700 px-4 py-1.5 rounded-lg text-sm hover:bg-indigo-100">后台账号</router-link>
           <router-link v-if="authStore.hasPermission('admin:menu:role')" to="/roles" class="border border-purple-200 bg-purple-50 text-purple-700 px-4 py-1.5 rounded-lg text-sm hover:bg-purple-100">角色管理</router-link>
           <router-link v-if="authStore.hasPermission('admin:ai-logs:view')" to="/ai-analysis-logs" class="border border-teal-200 bg-teal-50 text-teal-700 px-4 py-1.5 rounded-lg text-sm hover:bg-teal-100">AI 分析日志</router-link>
           <router-link v-if="authStore.hasPermission('admin:user:create')" to="/users/new" class="bg-blue-600 text-white px-4 py-1.5 rounded-lg text-sm hover:bg-blue-700">创建账号</router-link>

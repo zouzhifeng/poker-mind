@@ -42,12 +42,12 @@ async function handleLogin() {
   loading.value = true
   try {
     const result = await adminApi.login(form.username, form.password)
-    const hasAdminAccess = (result.user.permissions || []).some((p: string) => p.startsWith('admin:'))
+    const hasAdminAccess = (result.admin.permissions || []).some((p: string) => p.startsWith('admin:'))
     if (!hasAdminAccess) {
       error.value = '无后台管理权限'
       return
     }
-    authStore.setSession(result.token, result.user)
+    authStore.setSession(result.token, result.admin)
     router.push('/')
   } catch (err: any) {
     error.value = err.response?.data?.error || '登录失败'

@@ -78,6 +78,8 @@ POSTGRES_PASSWORD=<生成的数据库强密码>
 POSTGRES_DB=poker_mind
 JWT_SECRET=<生成的 JWT 强密钥>
 JWT_EXPIRES_IN=7d
+ADMIN_JWT_SECRET=<生成的后台 JWT 独立强密钥>
+ADMIN_JWT_EXPIRES_IN=7d
 ADMIN_INIT_PASSWORD=<生成的管理员初始强密码>
 AI_ENABLED=true
 AI_PROVIDER=deepseek
@@ -100,6 +102,11 @@ sudo chmod 600 /opt/poker-mind/.env
 openssl rand -hex 24
 openssl rand -hex 32
 ```
+
+`ADMIN_JWT_SECRET` 用于后台管理员独立登录令牌，建议与 `JWT_SECRET` 分别生成。
+为了兼容尚未补充该变量的既有部署，未设置时服务端会回退使用
+`JWT_SECRET`，不会使用公开的固定默认密钥。补充该变量后，已有后台登录令牌会失效，
+管理员需要重新登录。
 
 ### 配置 AI 复盘密钥
 

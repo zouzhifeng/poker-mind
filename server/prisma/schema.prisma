@@ -41,6 +41,21 @@ model Role {
   @@map("roles")
 }
 
+// 后台管理员账号（与前台 User 完全隔离）
+model AdminUser {
+  id           String   @id @default(uuid())
+  username     String   @unique @db.VarChar(50)
+  nickname     String   @db.VarChar(50)
+  passwordHash String
+  permissions  String[]
+  status       String   @default("active")
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  @@index([status])
+  @@map("admin_users")
+}
+
 model Player {
   id        String   @id @default(uuid())
   userId    String

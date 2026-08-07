@@ -149,3 +149,69 @@ export async function listAiAnalysisLogs(params: {
 
   return { items, total }
 }
+
+export async function listAdminUsers(page: number, pageSize: number) {
+  const [items, total] = await Promise.all([
+    prisma.adminUser.findMany({
+      select: {
+        id: true,
+        username: true,
+        nickname: true,
+        permissions: true,
+        status: true,
+        createdAt: true,
+      },
+      orderBy: { createdAt: 'desc' },
+      skip: (page - 1) * pageSize,
+      take: pageSize,
+    }),
+    prisma.adminUser.count(),
+  ])
+  return { items, total }
+}
+
+export async function createAdminUser(data: { username: string; nickname: string; password: string; permissions: string[] }) {
+  const existing = await prisma.adminUser.findUnique({ where: { username: data.username } })
+  if (existing) throw new Error('用户名已存在')
+
+  const passwordHash = await bcrypt.hash(data.password, 10)
+  return prisma.adminUser.create({
+    data: {
+      username: data.username,
+      nickname: data.nickname,
+      passwordHash,
+      permissions: data.permissions,
+    },
+    select: {
+      id: true,
+      username: true,
+      nickname: true,
+      permissions: true,
+      status: true,
+      createdAt: true,
+    },
+  })
+}
+
+export async function updateAdminUser(id: string, data: { nickname?: string; status?: string; permissions?: string[] }) {
+  return prisma.adminUser.update({
+    where: { id },
+    data,
+    select: {
+      id: true,
+      username: true,
+      nickname: true,
+      permissions: true,
+      status: true,
+      createdAt: true,
+    },
+  })
+}
+
+export async function resetAdminPassword(id: string, password: string) {
+  const passwordHash = await bcrypt.hash(password, 10)
+  await prisma.adminUser.update({
+    where: { id },
+    data: { passwordHash },
+  })
+}

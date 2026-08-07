@@ -10,6 +10,7 @@ import playerRoutes from './routes/player.routes'
 import tagRoutes from './routes/tag.routes'
 import shareRoutes from './routes/share.routes'
 import adminRoutes from './routes/admin.routes'
+import adminAuthRoutes from './routes/adminAuth.routes'
 import handRecordRoutes from './routes/handRecord.routes'
 
 const app = express()
@@ -30,6 +31,7 @@ app.use(
 )
 
 app.use('/api/auth', authRoutes)
+app.use('/api/admin-auth', adminAuthRoutes)
 app.use('/api/players', playerRoutes)
 app.use('/api/tags', tagRoutes)
 app.use('/api/share', shareRoutes)

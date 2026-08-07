@@ -48,3 +48,45 @@ export async function getMe(userId: string) {
     permissions: user.roleRecord.permissions,
   }
 }
+
+/** 后台管理员登录（独立账号体系） */
+export async function adminLogin(username: string, password: string) {
+  const admin = await prisma.adminUser.findUnique({
+    where: { username },
+  })
+  if (!admin) throw new Error('用户名或密码错误')
+  if (admin.status === 'disabled') throw new Error('账号已被禁用')
+
+  const valid = await bcrypt.compare(password, admin.passwordHash)
+  if (!valid) throw new Error('用户名或密码错误')
+
+  const token = jwt.sign(
+    { adminId: admin.id, username: admin.username },
+    config.adminJwtSecret,
+    { expiresIn: config.adminJwtExpiresIn as any }
+  )
+
+  return {
+    token,
+    admin: {
+      id: admin.id,
+      username: admin.username,
+      nickname: admin.nickname,
+      permissions: admin.permissions,
+    },
+  }
+}
+
+/** 后台管理员信息 */
+export async function getAdminMe(adminId: string) {
+  const admin = await prisma.adminUser.findUnique({
+    where: { id: adminId },
+  })
+  if (!admin) throw new Error('管理员不存在')
+  return {
+    id: admin.id,
+    username: admin.username,
+    nickname: admin.nickname,
+    permissions: admin.permissions,
+  }
+}

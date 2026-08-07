@@ -23,17 +23,7 @@ const PRESET_TAGS = [
 
 async function main() {
   console.log('Seeding roles...')
-  const allPermissions = [
-    'players', 'hand-records', 'battle', 'share', 'settings',
-    'feature:ai-analysis',
-    'admin:menu:dashboard', 'admin:menu:user', 'admin:menu:role', 'admin:menu:ai-logs',
-    'admin:user:create', 'admin:user:update', 'admin:user:reset-pwd',
-    'admin:role:create', 'admin:role:update', 'admin:role:delete',
-    'admin:ai-logs:view',
-  ]
   const roles = [
-    { code: 'super-admin', name: '超级管理员', permissions: allPermissions, isSystem: true },
-    { code: 'admin', name: '管理员', permissions: allPermissions, isSystem: true },
     { code: 'vip', name: 'VIP', permissions: ['players', 'hand-records', 'battle', 'share', 'settings', 'feature:ai-analysis'], isSystem: true },
     { code: 'user', name: '普通用户', permissions: ['hand-records', 'settings'], isSystem: true },
   ]
@@ -68,15 +58,22 @@ async function main() {
   const adminPassword = process.env.ADMIN_INIT_PASSWORD || 'admin123'
   const passwordHash = await bcrypt.hash(adminPassword, 10)
 
-  console.log('Seeding admin user...')
-  await prisma.user.upsert({
+  console.log('Seeding admin user (后台管理员)...')
+  const adminPermissions = [
+    'admin:menu:dashboard', 'admin:menu:user', 'admin:menu:admin-user', 'admin:menu:role', 'admin:menu:ai-logs',
+    'admin:user:create', 'admin:user:update', 'admin:user:reset-pwd',
+    'admin:admin-user:create', 'admin:admin-user:update', 'admin:admin-user:reset-pwd',
+    'admin:role:create', 'admin:role:update', 'admin:role:delete',
+    'admin:ai-logs:view',
+  ]
+  await prisma.adminUser.upsert({
     where: { username: 'admin' },
-    update: {},
+    update: { nickname: '管理员', permissions: adminPermissions, status: 'active' },
     create: {
       username: 'admin',
       nickname: '管理员',
       passwordHash,
-      role: 'admin',
+      permissions: adminPermissions,
       status: 'active',
     },
   })

@@ -1,10 +1,14 @@
 import dotenv from 'dotenv'
 dotenv.config()
 
+const jwtSecret = process.env.JWT_SECRET || 'default-secret'
+
 export const config = {
   port: parseInt(process.env.PORT || '3000', 10),
-  jwtSecret: process.env.JWT_SECRET || 'default-secret',
+  jwtSecret,
   jwtExpiresIn: process.env.JWT_EXPIRES_IN || '7d',
+  adminJwtSecret: process.env.ADMIN_JWT_SECRET || jwtSecret,
+  adminJwtExpiresIn: process.env.ADMIN_JWT_EXPIRES_IN || '7d',
   adminInitPassword: process.env.ADMIN_INIT_PASSWORD || 'admin123',
   ai: {
     enabled: process.env.AI_ENABLED !== 'false',

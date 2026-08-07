@@ -29,6 +29,18 @@ const router = createRouter({
       meta: { permission: 'admin:user:create' },
     },
     {
+      path: '/admin-users',
+      name: 'AdminUserList',
+      component: () => import('../views/AdminUserListView.vue'),
+      meta: { permission: 'admin:menu:admin-user' },
+    },
+    {
+      path: '/admin-users/new',
+      name: 'AdminUserCreate',
+      component: () => import('../views/AdminUserCreateView.vue'),
+      meta: { permission: 'admin:admin-user:create' },
+    },
+    {
       path: '/roles',
       name: 'RoleList',
       component: () => import('../views/RoleListView.vue'),

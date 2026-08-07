@@ -5,11 +5,12 @@
         <div class="flex items-center gap-4">
           <router-link to="/" class="text-sm text-gray-500 hover:text-gray-700">← 返回</router-link>
           <div>
-            <h1 class="text-lg font-bold">角色管理</h1>
-            <p class="text-xs text-gray-400">配置角色拥有的菜单、按钮与功能权限</p>
+            <h1 class="text-lg font-bold">前台角色管理</h1>
+            <p class="text-xs text-gray-400">配置前台用户角色可访问的页面与功能</p>
           </div>
         </div>
         <div class="flex items-center gap-3">
+          <router-link v-if="authStore.hasPermission('admin:menu:admin-user')" to="/admin-users" class="border border-indigo-200 bg-indigo-50 text-indigo-700 px-4 py-1.5 rounded-lg text-sm hover:bg-indigo-100">后台账号</router-link>
           <router-link v-if="authStore.hasPermission('admin:ai-logs:view')" to="/ai-analysis-logs" class="border border-teal-200 bg-teal-50 text-teal-700 px-4 py-1.5 rounded-lg text-sm hover:bg-teal-100">AI 分析日志</router-link>
           <button
             v-if="authStore.hasPermission('admin:role:create')"

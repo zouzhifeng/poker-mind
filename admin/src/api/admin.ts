@@ -10,6 +10,20 @@ export interface AdminUser {
   createdAt: string
 }
 
+export interface BackendAdmin {
+  id: string
+  username: string
+  nickname: string
+  permissions: string[]
+  status: string
+  createdAt: string
+}
+
+export interface BackendAdminListResponse {
+  items: BackendAdmin[]
+  total: number
+}
+
 export interface AdminRole {
   code: string
   name: string
@@ -41,7 +55,7 @@ export interface UserListResponse {
 }
 
 export async function login(username: string, password: string) {
-  const { data } = await apiClient.post('/auth/login', { username, password })
+  const { data } = await apiClient.post('/admin-auth/login', { username, password })
   return data
 }
 
@@ -114,5 +128,38 @@ export async function fetchAiAnalysisLogs(params: {
   username?: string
 } = {}): Promise<AiAnalysisLogResponse> {
   const { data } = await apiClient.get('/admin/ai-analysis-logs', { params })
+  return data
+}
+
+export async function fetchBackendAdmins(page = 1, pageSize = 20): Promise<BackendAdminListResponse> {
+  const { data } = await apiClient.get('/admin/admin-users', { params: { page, pageSize } })
+  return data
+}
+
+export async function createBackendAdmin(body: {
+  username: string
+  nickname: string
+  password: string
+  permissions: string[]
+}): Promise<BackendAdmin> {
+  const { data } = await apiClient.post('/admin/admin-users', body)
+  return data
+}
+
+export async function updateBackendAdmin(id: string, body: {
+  nickname?: string
+  status?: string
+  permissions?: string[]
+}): Promise<BackendAdmin> {
+  const { data } = await apiClient.put(`/admin/admin-users/${id}`, body)
+  return data
+}
+
+export async function resetBackendAdminPassword(id: string, password: string): Promise<void> {
+  await apiClient.post(`/admin/admin-users/${id}/reset-password`, { password })
+}
+
+export async function fetchAdminPermissionGroups(): Promise<{ permissionGroups: PermissionGroup[] }> {
+  const { data } = await apiClient.get('/admin/admin-users/permission-groups')
   return data
 }
