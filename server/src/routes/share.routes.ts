@@ -1,11 +1,12 @@
 import { Router } from 'express'
 import * as shareController from '../controllers/share.controller'
 import { authenticate } from '../middleware/auth'
-import { requirePermission } from '../middleware/permission'
+import { loadUserPermissions, requirePermission } from '../middleware/permission'
 
 const router = Router()
 
 router.use(authenticate)
+router.use(loadUserPermissions)
 router.use(requirePermission('share'))
 
 router.get('/explore', shareController.explore)

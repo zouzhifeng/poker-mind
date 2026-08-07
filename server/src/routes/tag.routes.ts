@@ -1,11 +1,12 @@
 import { Router } from 'express'
 import * as tagController from '../controllers/tag.controller'
 import { authenticate } from '../middleware/auth'
-import { requirePermission } from '../middleware/permission'
+import { loadUserPermissions, requirePermission } from '../middleware/permission'
 
 const router = Router()
 
 router.use(authenticate)
+router.use(loadUserPermissions)
 router.use(requirePermission('players'))
 
 router.get('/', tagController.list)

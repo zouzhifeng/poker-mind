@@ -1,11 +1,12 @@
 import { Router } from 'express'
 import * as handRecordController from '../controllers/handRecord.controller'
 import { authenticate } from '../middleware/auth'
-import { requirePermission } from '../middleware/permission'
+import { loadUserPermissions, requirePermission } from '../middleware/permission'
 import * as aiAnalysisController from '../controllers/aiAnalysis.controller'
 
 const router = Router()
 router.use(authenticate)
+router.use(loadUserPermissions)
 router.use(requirePermission('hand-records'))
 
 router.get('/', handRecordController.list)
