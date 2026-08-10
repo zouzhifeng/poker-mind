@@ -14,11 +14,17 @@ router.put('/users/:id', requireAdminPermission('admin:user:update'), adminContr
 router.post('/users/:id/reset-password', requireAdminPermission('admin:user:reset-pwd'), adminController.resetPassword)
 
 // 后台账号管理
-router.get('/admin-users/permission-groups', requireAdminPermission('admin:menu:admin-user'), adminController.listAdminPermissionGroups)
+router.get('/admin-user-role-options', requireAdminPermission('admin:menu:admin-user'), adminController.listAdminRoleOptions)
 router.get('/admin-users', requireAdminPermission('admin:menu:admin-user'), adminController.listAdminUsers)
 router.post('/admin-users', requireAdminPermission('admin:admin-user:create'), adminController.createAdminUser)
 router.put('/admin-users/:id', requireAdminPermission('admin:admin-user:update'), adminController.updateAdminUser)
 router.post('/admin-users/:id/reset-password', requireAdminPermission('admin:admin-user:reset-pwd'), adminController.resetAdminPassword)
+
+// 后台角色管理
+router.get('/admin-roles', requireAdminPermission('admin:menu:admin-role'), adminController.listAdminRoles)
+router.post('/admin-roles', requireAdminPermission('admin:admin-role:create'), adminController.createAdminRole)
+router.put('/admin-roles/:code', requireAdminPermission('admin:admin-role:update'), adminController.updateAdminRole)
+router.delete('/admin-roles/:code', requireAdminPermission('admin:admin-role:delete'), adminController.deleteAdminRole)
 
 // 前台角色管理
 router.get('/roles', requireAdminPermission('admin:menu:role'), adminController.listRoles)

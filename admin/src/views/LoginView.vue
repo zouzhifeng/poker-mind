@@ -48,7 +48,7 @@ async function handleLogin() {
       return
     }
     authStore.setSession(result.token, result.admin)
-    router.push('/')
+    router.push(authStore.defaultAccessPath)
   } catch (err: any) {
     error.value = err.response?.data?.error || '登录失败'
   } finally {

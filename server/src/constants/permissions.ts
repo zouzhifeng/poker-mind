@@ -21,12 +21,18 @@ export const FEATURE_PERMISSIONS = [
 
 export type FeaturePermission = (typeof FEATURE_PERMISSIONS)[number]['code']
 
+export const USER_ROLE_PERMISSION_CODES = [
+  ...PAGE_PERMISSION_CODES,
+  ...FEATURE_PERMISSIONS.map((item) => item.code),
+] as [PagePermission | FeaturePermission, ...(PagePermission | FeaturePermission)[]]
+
 /** 后台管理员菜单权限 */
 export const ADMIN_MENU_PERMISSIONS = [
   { code: 'admin:menu:dashboard', name: '仪表盘' },
   { code: 'admin:menu:user', name: '前台账号管理' },
-  { code: 'admin:menu:admin-user', name: '后台账号管理' },
   { code: 'admin:menu:role', name: '前台角色管理' },
+  { code: 'admin:menu:admin-user', name: '后台账号管理' },
+  { code: 'admin:menu:admin-role', name: '后台角色管理' },
   { code: 'admin:menu:ai-logs', name: 'AI 分析日志' },
 ] as const
 
@@ -40,6 +46,9 @@ export const ADMIN_ACTION_PERMISSIONS = [
   { code: 'admin:admin-user:create', name: '创建后台账号' },
   { code: 'admin:admin-user:update', name: '编辑/禁用后台账号' },
   { code: 'admin:admin-user:reset-pwd', name: '重置后台账号密码' },
+  { code: 'admin:admin-role:create', name: '创建后台角色' },
+  { code: 'admin:admin-role:update', name: '配置后台角色权限' },
+  { code: 'admin:admin-role:delete', name: '删除后台角色' },
   { code: 'admin:role:create', name: '创建前台角色' },
   { code: 'admin:role:update', name: '配置前台角色权限' },
   { code: 'admin:role:delete', name: '删除前台角色' },
@@ -47,8 +56,6 @@ export const ADMIN_ACTION_PERMISSIONS = [
 ] as const
 
 export type AdminActionPermission = (typeof ADMIN_ACTION_PERMISSIONS)[number]['code']
-
-export type PermissionCode = PagePermission | FeaturePermission | AdminMenuPermission | AdminActionPermission
 
 /** 前台角色可配置的权限点分组（页面 + 功能） */
 export const USER_ROLE_PERMISSION_GROUPS = [
@@ -62,9 +69,7 @@ export const ADMIN_PERMISSION_GROUPS = [
   { group: '后台操作', items: ADMIN_ACTION_PERMISSIONS },
 ] as const
 
-export const ALL_PERMISSION_CODES = [
-  ...PAGE_PERMISSION_CODES,
-  ...FEATURE_PERMISSIONS.map((item) => item.code),
+export const ADMIN_PERMISSION_CODES = [
   ...ADMIN_MENU_PERMISSIONS.map((item) => item.code),
   ...ADMIN_ACTION_PERMISSIONS.map((item) => item.code),
-] as [PermissionCode, ...PermissionCode[]]
+] as [AdminMenuPermission | AdminActionPermission, ...(AdminMenuPermission | AdminActionPermission)[]]

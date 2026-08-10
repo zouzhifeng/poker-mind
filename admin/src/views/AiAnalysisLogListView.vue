@@ -1,15 +1,8 @@
 <template>
-  <div class="min-h-screen bg-gray-100">
-    <div class="bg-white shadow">
-      <div class="max-w-6xl mx-auto px-4 py-3 flex items-center justify-between">
-        <div class="flex items-center gap-4">
-          <router-link to="/" class="text-sm text-gray-500 hover:text-gray-700">← 返回</router-link>
-          <h1 class="text-lg font-bold">AI 分析日志</h1>
-        </div>
-      </div>
-    </div>
+  <div>
+    <AdminPageHeader title="AI 分析日志" description="查询 AI 牌谱分析的执行状态、耗时与原始响应。" />
 
-    <div class="max-w-6xl mx-auto px-4 py-6">
+    <div>
       <div class="mb-4 flex flex-wrap items-center gap-3">
         <select
           v-model="status"
@@ -32,8 +25,9 @@
         <span class="ml-auto text-sm text-gray-500">共 {{ total }} 条</span>
       </div>
 
-      <div class="bg-white rounded-lg shadow overflow-hidden">
-        <table class="w-full text-sm">
+      <div class="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm">
+        <div class="overflow-x-auto">
+          <table class="min-w-[1040px] w-full text-sm">
           <thead class="bg-gray-50 text-left">
             <tr>
               <th class="px-4 py-3 font-medium text-gray-500">用户</th>
@@ -72,7 +66,8 @@
               </td>
             </tr>
           </tbody>
-        </table>
+          </table>
+        </div>
         <div v-if="logs.length === 0" class="p-8 text-center text-gray-400">暂无日志</div>
       </div>
 
@@ -96,7 +91,9 @@
       <div class="bg-white rounded-lg shadow-lg w-full max-w-2xl max-h-[85vh] overflow-y-auto">
         <div class="sticky top-0 bg-white border-b border-gray-100 px-6 py-4 flex items-center justify-between">
           <h3 class="font-semibold">AI 分析日志详情</h3>
-          <button class="text-gray-400 hover:text-gray-700 text-xl" @click="detail = null">×</button>
+          <button class="rounded-lg p-1.5 text-gray-400 hover:bg-gray-100 hover:text-gray-700" type="button" aria-label="关闭详情" @click="detail = null">
+            <X :size="18" aria-hidden="true" />
+          </button>
         </div>
         <div class="p-6 space-y-4">
           <div class="grid grid-cols-2 gap-3 text-sm">
@@ -137,6 +134,8 @@
 
 <script setup lang="ts">
 import { ref, onMounted } from 'vue'
+import { X } from 'lucide-vue-next'
+import AdminPageHeader from '../components/AdminPageHeader.vue'
 import * as adminApi from '../api/admin'
 import type { AiAnalysisLog } from '../api/admin'
 

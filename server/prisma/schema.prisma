@@ -41,18 +41,35 @@ model Role {
   @@map("roles")
 }
 
+// 后台角色（与前台 Role 完全隔离）
+model AdminRole {
+  code        String   @id @db.VarChar(50)
+  name        String   @db.VarChar(50)
+  permissions String[]
+  isSystem    Boolean  @default(false)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  users AdminUser[]
+
+  @@map("admin_roles")
+}
+
 // 后台管理员账号（与前台 User 完全隔离）
 model AdminUser {
   id           String   @id @default(uuid())
   username     String   @unique @db.VarChar(50)
   nickname     String   @db.VarChar(50)
   passwordHash String
-  permissions  String[]
+  roleCode     String   @db.VarChar(50)
   status       String   @default("active")
   createdAt    DateTime @default(now())
   updatedAt    DateTime @updatedAt
 
+  role AdminRole @relation(fields: [roleCode], references: [code], onDelete: Restrict, onUpdate: Cascade)
+
   @@index([status])
+  @@index([roleCode])
   @@map("admin_users")
 }
 

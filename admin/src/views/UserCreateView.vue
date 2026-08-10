@@ -1,13 +1,9 @@
 <template>
-  <div class="min-h-screen bg-gray-100">
-    <div class="bg-white shadow">
-      <div class="max-w-6xl mx-auto px-4 py-3 flex items-center gap-4">
-        <router-link to="/users" class="text-sm text-gray-500 hover:text-gray-700">← 返回</router-link>
-        <h1 class="text-lg font-bold">创建前台账号</h1>
-      </div>
-    </div>
-    <div class="max-w-2xl mx-auto px-4 py-8">
-      <div class="bg-white rounded-lg shadow p-6">
+  <div>
+    <AdminPageHeader title="创建前台账号" description="设置登录信息并分配一个前台角色。" />
+
+    <div class="max-w-2xl">
+      <div class="rounded-xl border border-slate-200 bg-white p-6 shadow-sm">
         <div class="space-y-4">
           <div>
             <label class="block text-sm font-medium text-gray-700 mb-1">用户名 *</label>
@@ -46,6 +42,7 @@
 <script setup lang="ts">
 import { ref, reactive, onMounted } from 'vue'
 import { useRouter } from 'vue-router'
+import AdminPageHeader from '../components/AdminPageHeader.vue'
 import * as adminApi from '../api/admin'
 
 const router = useRouter()

@@ -1,63 +1,85 @@
 <template>
-  <div class="min-h-screen bg-gray-100">
-    <div class="bg-white shadow">
-      <div class="max-w-6xl mx-auto px-4 py-3 flex items-center justify-between">
-        <h1 class="text-lg font-bold">PokerMind 后台管理</h1>
-        <div class="flex gap-3">
-          <template v-if="authStore.hasPermission('admin:menu:user')">
-            <router-link to="/users" class="text-sm text-gray-600 hover:text-gray-900">前台账号</router-link>
-          </template>
-          <template v-if="authStore.hasPermission('admin:menu:admin-user')">
-            <router-link to="/admin-users" class="text-sm text-gray-600 hover:text-gray-900">后台账号</router-link>
-          </template>
-          <template v-if="authStore.hasPermission('admin:menu:role')">
-            <router-link to="/roles" class="text-sm text-gray-600 hover:text-gray-900">角色管理</router-link>
-          </template>
-          <template v-if="authStore.hasPermission('admin:ai-logs:view')">
-            <router-link to="/ai-analysis-logs" class="text-sm text-gray-600 hover:text-gray-900">AI 分析日志</router-link>
-          </template>
-          <button class="text-sm text-gray-500 hover:text-gray-700" @click="logout">退出</button>
+  <div>
+    <AdminPageHeader
+      title="概览"
+      :description="`欢迎回来，${authStore.user?.nickname || authStore.user?.username || '管理员'}。这里汇总后台的关键状态。`"
+    />
+
+    <div class="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+      <article v-if="authStore.hasPermission('admin:menu:user')" class="rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
+        <div class="flex items-start justify-between gap-4">
+          <div>
+            <p class="text-sm font-medium text-slate-500">前台用户总数</p>
+            <p class="mt-3 text-3xl font-semibold tracking-tight text-slate-950">{{ stats.userCount }}</p>
+          </div>
+          <span class="flex h-10 w-10 items-center justify-center rounded-lg bg-blue-50 text-blue-600">
+            <UsersRound :size="20" aria-hidden="true" />
+          </span>
+        </div>
+        <p class="mt-4 text-xs text-slate-400">当前系统内的全部前台账号</p>
+      </article>
+
+      <article class="rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
+        <div class="flex items-start justify-between gap-4">
+          <div>
+            <p class="text-sm font-medium text-slate-500">当前管理员</p>
+            <p class="mt-3 truncate text-xl font-semibold text-slate-950">{{ authStore.user?.nickname || '管理员' }}</p>
+          </div>
+          <span class="flex h-10 w-10 items-center justify-center rounded-lg bg-emerald-50 text-emerald-600">
+            <ShieldCheck :size="20" aria-hidden="true" />
+          </span>
+        </div>
+        <p class="mt-4 truncate text-xs text-slate-400">账号：{{ authStore.user?.username }}</p>
+      </article>
+
+      <article class="rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
+        <div class="flex items-start justify-between gap-4">
+          <div>
+            <p class="text-sm font-medium text-slate-500">可用管理模块</p>
+            <p class="mt-3 text-3xl font-semibold tracking-tight text-slate-950">{{ availableModuleCount }}</p>
+          </div>
+          <span class="flex h-10 w-10 items-center justify-center rounded-lg bg-violet-50 text-violet-600">
+            <PanelsTopLeft :size="20" aria-hidden="true" />
+          </span>
+        </div>
+        <p class="mt-4 text-xs text-slate-400">由当前后台账号权限动态决定</p>
+      </article>
+    </div>
+
+    <section class="mt-6 rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
+      <div class="flex items-start gap-3">
+        <span class="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-slate-100 text-slate-600">
+          <CircleCheck :size="18" aria-hidden="true" />
+        </span>
+        <div>
+          <h2 class="text-sm font-semibold text-slate-900">后台服务运行正常</h2>
+          <p class="mt-1 text-sm leading-6 text-slate-500">
+            所有管理模块已集中到左侧导航。页面内仅保留与当前任务直接相关的操作。
+          </p>
         </div>
       </div>
-    </div>
-    <div class="max-w-6xl mx-auto px-4 py-8">
-      <h2 class="text-lg font-semibold mb-4">概览</h2>
-      <div class="grid grid-cols-2 md:grid-cols-3 gap-4">
-        <router-link v-if="authStore.hasPermission('admin:menu:user')" to="/users" class="bg-white rounded-lg shadow p-6 hover:shadow-md transition-shadow">
-          <div class="text-3xl font-bold text-blue-600">{{ stats.userCount }}</div>
-          <div class="text-sm text-gray-500 mt-1">前台用户总数</div>
-        </router-link>
-        <router-link v-if="authStore.hasPermission('admin:user:create')" to="/users/new" class="bg-white rounded-lg shadow p-6 hover:shadow-md transition-shadow">
-          <div class="text-2xl font-bold text-green-600">+</div>
-          <div class="text-sm text-gray-500 mt-1">创建前台账号</div>
-        </router-link>
-        <router-link v-if="authStore.hasPermission('admin:admin-user:create')" to="/admin-users/new" class="bg-white rounded-lg shadow p-6 hover:shadow-md transition-shadow">
-          <div class="text-2xl font-bold text-indigo-600">@</div>
-          <div class="text-sm text-gray-500 mt-1">创建后台账号</div>
-        </router-link>
-        <router-link v-if="authStore.hasPermission('admin:menu:role')" to="/roles" class="bg-white rounded-lg shadow p-6 hover:shadow-md transition-shadow">
-          <div class="text-2xl font-bold text-purple-600">⚿</div>
-          <div class="text-sm text-gray-500 mt-1">前台角色与权限</div>
-        </router-link>
-      </div>
-    </div>
+    </section>
   </div>
 </template>
 
 <script setup lang="ts">
-import { ref, onMounted } from 'vue'
-import { useRouter } from 'vue-router'
+import { computed, onMounted, ref } from 'vue'
+import { CircleCheck, PanelsTopLeft, ShieldCheck, UsersRound } from 'lucide-vue-next'
+import AdminPageHeader from '../components/AdminPageHeader.vue'
 import * as adminApi from '../api/admin'
 import { useAdminAuthStore } from '../stores/auth'
 
-const router = useRouter()
 const authStore = useAdminAuthStore()
 const stats = ref({ userCount: 0 })
 
-function logout() {
-  authStore.logout()
-  router.push('/login')
-}
+const availableModuleCount = computed(() => [
+  'admin:menu:dashboard',
+  'admin:menu:user',
+  'admin:menu:role',
+  'admin:menu:admin-user',
+  'admin:menu:admin-role',
+  'admin:menu:ai-logs',
+].filter((permission) => authStore.hasPermission(permission)).length)
 
 onMounted(async () => {
   if (authStore.hasPermission('admin:menu:user')) {

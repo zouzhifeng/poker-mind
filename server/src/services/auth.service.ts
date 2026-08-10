@@ -53,6 +53,7 @@ export async function getMe(userId: string) {
 export async function adminLogin(username: string, password: string) {
   const admin = await prisma.adminUser.findUnique({
     where: { username },
+    include: { role: true },
   })
   if (!admin) throw new Error('用户名或密码错误')
   if (admin.status === 'disabled') throw new Error('账号已被禁用')
@@ -72,7 +73,9 @@ export async function adminLogin(username: string, password: string) {
       id: admin.id,
       username: admin.username,
       nickname: admin.nickname,
-      permissions: admin.permissions,
+      roleCode: admin.roleCode,
+      roleName: admin.role.name,
+      permissions: admin.role.permissions,
     },
   }
 }
@@ -81,12 +84,15 @@ export async function adminLogin(username: string, password: string) {
 export async function getAdminMe(adminId: string) {
   const admin = await prisma.adminUser.findUnique({
     where: { id: adminId },
+    include: { role: true },
   })
   if (!admin) throw new Error('管理员不存在')
   return {
     id: admin.id,
     username: admin.username,
     nickname: admin.nickname,
-    permissions: admin.permissions,
+    roleCode: admin.roleCode,
+    roleName: admin.role.name,
+    permissions: admin.role.permissions,
   }
 }

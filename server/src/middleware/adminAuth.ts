@@ -25,6 +25,9 @@ export function authenticateAdmin(req: AdminRequest, res: Response, next: NextFu
   const token = header.split(' ')[1]
   try {
     const decoded = jwt.verify(token, config.adminJwtSecret) as AdminPayload
+    if (typeof decoded.adminId !== 'string' || !decoded.adminId) {
+      throw new Error('invalid admin token')
+    }
     req.admin = decoded
     next()
   } catch {
@@ -43,12 +46,13 @@ export async function loadAdminPermissions(req: AdminRequest, res: Response, nex
   try {
     const admin = await prisma.adminUser.findUnique({
       where: { id: req.admin.adminId },
+      include: { role: true },
     })
     if (!admin || admin.status !== 'active') {
       res.status(401).json({ error: '账号不可用' })
       return
     }
-    req.permissions = admin.permissions || []
+    req.permissions = admin.role.permissions || []
     next()
   } catch {
     res.status(500).json({ error: '服务器内部错误' })

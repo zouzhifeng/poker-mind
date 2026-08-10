@@ -1,29 +1,20 @@
 <template>
-  <div class="min-h-screen bg-gray-100">
-    <div class="bg-white shadow">
-      <div class="max-w-6xl mx-auto px-4 py-3 flex items-center justify-between">
-        <div class="flex items-center gap-4">
-          <router-link to="/" class="text-sm text-gray-500 hover:text-gray-700">← 返回</router-link>
-          <div>
-            <h1 class="text-lg font-bold">前台角色管理</h1>
-            <p class="text-xs text-gray-400">配置前台用户角色可访问的页面与功能</p>
-          </div>
-        </div>
-        <div class="flex items-center gap-3">
-          <router-link v-if="authStore.hasPermission('admin:menu:admin-user')" to="/admin-users" class="border border-indigo-200 bg-indigo-50 text-indigo-700 px-4 py-1.5 rounded-lg text-sm hover:bg-indigo-100">后台账号</router-link>
-          <router-link v-if="authStore.hasPermission('admin:ai-logs:view')" to="/ai-analysis-logs" class="border border-teal-200 bg-teal-50 text-teal-700 px-4 py-1.5 rounded-lg text-sm hover:bg-teal-100">AI 分析日志</router-link>
-          <button
-            v-if="authStore.hasPermission('admin:role:create')"
-            class="bg-blue-600 text-white px-4 py-1.5 rounded-lg text-sm hover:bg-blue-700"
-            @click="openCreate"
-          >添加角色</button>
-        </div>
-      </div>
-    </div>
+  <div>
+    <AdminPageHeader title="前台角色" description="配置前台用户角色可访问的页面与功能。">
+      <button
+        v-if="authStore.hasPermission('admin:role:create')"
+        class="inline-flex min-h-10 items-center gap-2 rounded-lg bg-blue-600 px-4 py-2 text-sm font-medium text-white shadow-sm hover:bg-blue-700"
+        type="button"
+        @click="openCreate"
+      >
+        <Plus :size="17" aria-hidden="true" />
+        添加角色
+      </button>
+    </AdminPageHeader>
 
-    <div class="max-w-6xl mx-auto px-4 py-6">
-      <div class="bg-white rounded-lg shadow overflow-hidden">
-        <table class="w-full text-sm">
+    <div class="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm">
+      <div class="overflow-x-auto">
+        <table class="min-w-[760px] w-full text-sm">
           <thead class="bg-gray-50 text-left">
             <tr>
               <th class="px-4 py-3 font-medium text-gray-500">角色</th>
@@ -143,6 +134,8 @@
 
 <script setup lang="ts">
 import { onMounted, reactive, ref } from 'vue'
+import { Plus } from 'lucide-vue-next'
+import AdminPageHeader from '../components/AdminPageHeader.vue'
 import * as adminApi from '../api/admin'
 import type { AdminRole, PermissionGroup } from '../api/admin'
 import { useAdminAuthStore } from '../stores/auth'

@@ -14,7 +14,8 @@ export interface BackendAdmin {
   id: string
   username: string
   nickname: string
-  permissions: string[]
+  roleCode: string
+  roleName: string
   status: string
   createdAt: string
 }
@@ -49,6 +50,26 @@ export interface RoleListResponse {
   permissionGroups: PermissionGroup[]
 }
 
+export interface BackendRole {
+  code: string
+  name: string
+  permissions: string[]
+  isSystem: boolean
+  createdAt: string
+  updatedAt: string
+  _count?: { users: number }
+}
+
+export interface BackendRoleListResponse {
+  roles: BackendRole[]
+  permissionGroups: PermissionGroup[]
+}
+
+export interface BackendRoleOption {
+  code: string
+  name: string
+}
+
 export interface UserListResponse {
   items: AdminUser[]
   total: number
@@ -56,6 +77,11 @@ export interface UserListResponse {
 
 export async function login(username: string, password: string) {
   const { data } = await apiClient.post('/admin-auth/login', { username, password })
+  return data
+}
+
+export async function fetchAdminMe() {
+  const { data } = await apiClient.get('/admin-auth/me')
   return data
 }
 
@@ -140,7 +166,7 @@ export async function createBackendAdmin(body: {
   username: string
   nickname: string
   password: string
-  permissions: string[]
+  roleCode: string
 }): Promise<BackendAdmin> {
   const { data } = await apiClient.post('/admin/admin-users', body)
   return data
@@ -149,7 +175,7 @@ export async function createBackendAdmin(body: {
 export async function updateBackendAdmin(id: string, body: {
   nickname?: string
   status?: string
-  permissions?: string[]
+  roleCode?: string
 }): Promise<BackendAdmin> {
   const { data } = await apiClient.put(`/admin/admin-users/${id}`, body)
   return data
@@ -159,7 +185,26 @@ export async function resetBackendAdminPassword(id: string, password: string): P
   await apiClient.post(`/admin/admin-users/${id}/reset-password`, { password })
 }
 
-export async function fetchAdminPermissionGroups(): Promise<{ permissionGroups: PermissionGroup[] }> {
-  const { data } = await apiClient.get('/admin/admin-users/permission-groups')
+export async function fetchBackendRoleOptions(): Promise<{ roles: BackendRoleOption[] }> {
+  const { data } = await apiClient.get('/admin/admin-user-role-options')
   return data
+}
+
+export async function fetchBackendRoles(): Promise<BackendRoleListResponse> {
+  const { data } = await apiClient.get('/admin/admin-roles')
+  return data
+}
+
+export async function createBackendRole(body: { code: string; name: string; permissions: string[] }): Promise<BackendRole> {
+  const { data } = await apiClient.post('/admin/admin-roles', body)
+  return data
+}
+
+export async function updateBackendRole(code: string, body: { name?: string; permissions?: string[] }): Promise<BackendRole> {
+  const { data } = await apiClient.put(`/admin/admin-roles/${code}`, body)
+  return data
+}
+
+export async function deleteBackendRole(code: string): Promise<void> {
+  await apiClient.delete(`/admin/admin-roles/${code}`)
 }

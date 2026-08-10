@@ -157,7 +157,8 @@ export async function listAdminUsers(page: number, pageSize: number) {
         id: true,
         username: true,
         nickname: true,
-        permissions: true,
+        roleCode: true,
+        role: { select: { name: true } },
         status: true,
         createdAt: true,
       },
@@ -167,12 +168,24 @@ export async function listAdminUsers(page: number, pageSize: number) {
     }),
     prisma.adminUser.count(),
   ])
-  return { items, total }
+  return {
+    items: items.map(({ role, ...admin }) => ({ ...admin, roleName: role.name })),
+    total,
+  }
 }
 
-export async function createAdminUser(data: { username: string; nickname: string; password: string; permissions: string[] }) {
+export async function listAdminRoleOptions() {
+  return prisma.adminRole.findMany({
+    select: { code: true, name: true },
+    orderBy: [{ isSystem: 'desc' }, { createdAt: 'asc' }],
+  })
+}
+
+export async function createAdminUser(data: { username: string; nickname: string; password: string; roleCode: string }) {
   const existing = await prisma.adminUser.findUnique({ where: { username: data.username } })
   if (existing) throw new Error('用户名已存在')
+  const role = await prisma.adminRole.findUnique({ where: { code: data.roleCode } })
+  if (!role) throw new Error('后台角色不存在')
 
   const passwordHash = await bcrypt.hash(data.password, 10)
   return prisma.adminUser.create({
@@ -180,20 +193,25 @@ export async function createAdminUser(data: { username: string; nickname: string
       username: data.username,
       nickname: data.nickname,
       passwordHash,
-      permissions: data.permissions,
+      roleCode: data.roleCode,
     },
     select: {
       id: true,
       username: true,
       nickname: true,
-      permissions: true,
+      roleCode: true,
+      role: { select: { name: true } },
       status: true,
       createdAt: true,
     },
-  })
+  }).then(({ role: adminRole, ...admin }) => ({ ...admin, roleName: adminRole.name }))
 }
 
-export async function updateAdminUser(id: string, data: { nickname?: string; status?: string; permissions?: string[] }) {
+export async function updateAdminUser(id: string, data: { nickname?: string; status?: string; roleCode?: string }) {
+  if (data.roleCode) {
+    const role = await prisma.adminRole.findUnique({ where: { code: data.roleCode } })
+    if (!role) throw new Error('后台角色不存在')
+  }
   return prisma.adminUser.update({
     where: { id },
     data,
@@ -201,11 +219,12 @@ export async function updateAdminUser(id: string, data: { nickname?: string; sta
       id: true,
       username: true,
       nickname: true,
-      permissions: true,
+      roleCode: true,
+      role: { select: { name: true } },
       status: true,
       createdAt: true,
     },
-  })
+  }).then(({ role, ...admin }) => ({ ...admin, roleName: role.name }))
 }
 
 export async function resetAdminPassword(id: string, password: string) {
@@ -214,4 +233,34 @@ export async function resetAdminPassword(id: string, password: string) {
     where: { id },
     data: { passwordHash },
   })
+}
+
+export async function listAdminRoles() {
+  return prisma.adminRole.findMany({
+    include: { _count: { select: { users: true } } },
+    orderBy: [{ isSystem: 'desc' }, { createdAt: 'asc' }],
+  })
+}
+
+export async function createAdminRole(data: { code: string; name: string; permissions: string[] }) {
+  const existing = await prisma.adminRole.findUnique({ where: { code: data.code } })
+  if (existing) throw new Error('后台角色编码已存在')
+  return prisma.adminRole.create({ data })
+}
+
+export async function updateAdminRole(code: string, data: { name?: string; permissions?: string[] }) {
+  const role = await prisma.adminRole.findUnique({ where: { code } })
+  if (!role) throw new Error('后台角色不存在')
+  return prisma.adminRole.update({ where: { code }, data })
+}
+
+export async function deleteAdminRole(code: string) {
+  const role = await prisma.adminRole.findUnique({
+    where: { code },
+    include: { _count: { select: { users: true } } },
+  })
+  if (!role) throw new Error('后台角色不存在')
+  if (role.isSystem) throw new Error('系统预置后台角色不能删除')
+  if (role._count.users > 0) throw new Error('该后台角色仍有账号，不能删除')
+  await prisma.adminRole.delete({ where: { code } })
 }

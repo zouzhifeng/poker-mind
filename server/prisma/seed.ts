@@ -58,22 +58,30 @@ async function main() {
   const adminPassword = process.env.ADMIN_INIT_PASSWORD || 'admin123'
   const passwordHash = await bcrypt.hash(adminPassword, 10)
 
-  console.log('Seeding admin user (后台管理员)...')
+  console.log('Seeding admin role and user (后台角色与管理员)...')
   const adminPermissions = [
-    'admin:menu:dashboard', 'admin:menu:user', 'admin:menu:admin-user', 'admin:menu:role', 'admin:menu:ai-logs',
+    'admin:menu:dashboard', 'admin:menu:user', 'admin:menu:role',
+    'admin:menu:admin-user', 'admin:menu:admin-role', 'admin:menu:ai-logs',
     'admin:user:create', 'admin:user:update', 'admin:user:reset-pwd',
     'admin:admin-user:create', 'admin:admin-user:update', 'admin:admin-user:reset-pwd',
+    'admin:admin-role:create', 'admin:admin-role:update', 'admin:admin-role:delete',
     'admin:role:create', 'admin:role:update', 'admin:role:delete',
     'admin:ai-logs:view',
   ]
+  await prisma.adminRole.upsert({
+    where: { code: 'super-admin' },
+    update: { name: '超级管理员', permissions: adminPermissions, isSystem: true },
+    create: { code: 'super-admin', name: '超级管理员', permissions: adminPermissions, isSystem: true },
+  })
+
   await prisma.adminUser.upsert({
     where: { username: 'admin' },
-    update: { nickname: '管理员', permissions: adminPermissions, status: 'active' },
+    update: { nickname: '管理员', roleCode: 'super-admin', status: 'active' },
     create: {
       username: 'admin',
       nickname: '管理员',
       passwordHash,
-      permissions: adminPermissions,
+      roleCode: 'super-admin',
       status: 'active',
     },
   })

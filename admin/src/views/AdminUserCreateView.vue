@@ -1,15 +1,11 @@
 <template>
-  <div class="min-h-screen bg-gray-100">
-    <div class="bg-white shadow">
-      <div class="max-w-6xl mx-auto px-4 py-3 flex items-center gap-4">
-        <router-link to="/admin-users" class="text-sm text-gray-500 hover:text-gray-700">← 返回</router-link>
-        <h1 class="text-lg font-bold">创建后台账号</h1>
-      </div>
-    </div>
-    <div class="max-w-2xl mx-auto px-4 py-8">
-      <div class="bg-white rounded-lg shadow p-6">
+  <div>
+    <AdminPageHeader title="创建后台账号" description="设置管理员登录信息并分配一个后台角色。" />
+
+    <div class="max-w-2xl">
+      <div class="rounded-xl border border-slate-200 bg-white p-6 shadow-sm">
         <div class="space-y-4">
-          <div class="grid grid-cols-2 gap-4">
+          <div class="grid gap-4 sm:grid-cols-2">
             <div>
               <label class="block text-sm font-medium text-gray-700 mb-1">用户名 *</label>
               <input v-model="form.username" class="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm" placeholder="登录用户名" />
@@ -23,26 +19,13 @@
             <label class="block text-sm font-medium text-gray-700 mb-1">密码 *</label>
             <input v-model="form.password" type="password" class="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm" placeholder="初始密码（至少6位）" />
           </div>
-          <div
-            v-for="group in permissionGroups"
-            :key="group.group"
-            class="rounded-lg border border-gray-200 p-3"
-          >
-            <div class="mb-2 flex items-center justify-between">
-              <label class="text-sm font-medium text-gray-700">{{ group.group }}</label>
-              <button class="text-xs text-blue-600 hover:underline" @click="toggleGroup(group, true)">全选</button>
-              <button class="text-xs text-gray-500 hover:underline" @click="toggleGroup(group, false)">清空</button>
-            </div>
-            <div class="grid grid-cols-2 gap-2">
-              <label
-                v-for="item in group.items"
-                :key="item.code"
-                class="flex cursor-pointer items-center gap-2 rounded-md px-2 py-1.5 hover:bg-gray-50"
-              >
-                <input v-model="form.permissions" type="checkbox" :value="item.code" class="h-4 w-4 rounded border-gray-300 text-blue-600" />
-                <span class="text-sm text-gray-700">{{ item.name }}</span>
-              </label>
-            </div>
+          <div>
+            <label class="block text-sm font-medium text-gray-700 mb-1">后台角色 *</label>
+            <select v-model="form.roleCode" class="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm bg-white">
+              <option value="" disabled>请选择后台角色</option>
+              <option v-for="role in roles" :key="role.code" :value="role.code">{{ role.name }}</option>
+            </select>
+            <p class="mt-1 text-xs text-gray-400">菜单与操作权限由所选后台角色统一决定</p>
           </div>
           <div class="flex gap-3 justify-end pt-2">
             <router-link to="/admin-users" class="px-4 py-2 text-sm text-gray-600 hover:text-gray-900 border border-gray-300 rounded-lg">取消</router-link>
@@ -62,27 +45,20 @@
 <script setup lang="ts">
 import { ref, reactive, onMounted } from 'vue'
 import { useRouter } from 'vue-router'
+import AdminPageHeader from '../components/AdminPageHeader.vue'
 import * as adminApi from '../api/admin'
-import type { PermissionGroup } from '../api/admin'
+import type { BackendRoleOption } from '../api/admin'
 
 const router = useRouter()
-const form = reactive({ username: '', nickname: '', password: '', permissions: [] as string[] })
-const permissionGroups = ref<PermissionGroup[]>([])
+const form = reactive({ username: '', nickname: '', password: '', roleCode: '' })
+const roles = ref<BackendRoleOption[]>([])
 const loading = ref(false)
 const error = ref('')
 
-function toggleGroup(group: PermissionGroup, checked: boolean) {
-  const codes = group.items.map((item) => item.code)
-  const current = new Set(form.permissions)
-  if (checked) codes.forEach((c) => current.add(c))
-  else codes.forEach((c) => current.delete(c))
-  form.permissions = [...current]
-}
-
 async function handleCreate() {
   error.value = ''
-  if (!form.username || !form.nickname || form.password.length < 6) {
-    error.value = '请填写所有必填项，密码至少6位'
+  if (!form.username || !form.nickname || form.password.length < 6 || !form.roleCode) {
+    error.value = '请填写所有必填项、选择后台角色，密码至少6位'
     return
   }
   loading.value = true
@@ -97,7 +73,8 @@ async function handleCreate() {
 }
 
 onMounted(async () => {
-  const result = await adminApi.fetchAdminPermissionGroups()
-  permissionGroups.value = result.permissionGroups
+  const result = await adminApi.fetchBackendRoleOptions()
+  roles.value = result.roles
+  form.roleCode = roles.value[0]?.code || ''
 })
 </script>

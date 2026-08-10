@@ -1,25 +1,19 @@
 <template>
-  <div class="min-h-screen bg-gray-100">
-    <div class="bg-white shadow">
-      <div class="max-w-6xl mx-auto px-4 py-3 flex items-center justify-between">
-        <div class="flex items-center gap-4">
-          <router-link to="/" class="text-sm text-gray-500 hover:text-gray-700">← 返回</router-link>
-          <div>
-            <h1 class="text-lg font-bold">前台账号管理</h1>
-            <p class="text-xs text-gray-400">管理前台用户的账号、角色与状态</p>
-          </div>
-        </div>
-        <div class="flex items-center gap-3">
-          <router-link v-if="authStore.hasPermission('admin:menu:admin-user')" to="/admin-users" class="border border-indigo-200 bg-indigo-50 text-indigo-700 px-4 py-1.5 rounded-lg text-sm hover:bg-indigo-100">后台账号</router-link>
-          <router-link v-if="authStore.hasPermission('admin:menu:role')" to="/roles" class="border border-purple-200 bg-purple-50 text-purple-700 px-4 py-1.5 rounded-lg text-sm hover:bg-purple-100">角色管理</router-link>
-          <router-link v-if="authStore.hasPermission('admin:ai-logs:view')" to="/ai-analysis-logs" class="border border-teal-200 bg-teal-50 text-teal-700 px-4 py-1.5 rounded-lg text-sm hover:bg-teal-100">AI 分析日志</router-link>
-          <router-link v-if="authStore.hasPermission('admin:user:create')" to="/users/new" class="bg-blue-600 text-white px-4 py-1.5 rounded-lg text-sm hover:bg-blue-700">创建账号</router-link>
-        </div>
-      </div>
-    </div>
-    <div class="max-w-6xl mx-auto px-4 py-6">
-      <div class="bg-white rounded-lg shadow overflow-hidden">
-        <table class="w-full text-sm">
+  <div>
+    <AdminPageHeader title="前台账号" description="管理前台用户的账号、角色与启用状态。">
+      <router-link
+        v-if="authStore.hasPermission('admin:user:create')"
+        to="/users/new"
+        class="inline-flex min-h-10 items-center gap-2 rounded-lg bg-blue-600 px-4 py-2 text-sm font-medium text-white shadow-sm hover:bg-blue-700"
+      >
+        <Plus :size="17" aria-hidden="true" />
+        创建前台账号
+      </router-link>
+    </AdminPageHeader>
+
+    <div class="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm">
+      <div class="overflow-x-auto">
+        <table class="min-w-[760px] w-full text-sm">
           <thead class="bg-gray-50 text-left">
             <tr>
               <th class="px-4 py-3 font-medium text-gray-500">用户名</th>
@@ -88,13 +82,13 @@
 
 <script setup lang="ts">
 import { ref, onMounted } from 'vue'
-import { useRouter } from 'vue-router'
+import { Plus } from 'lucide-vue-next'
+import AdminPageHeader from '../components/AdminPageHeader.vue'
 import * as adminApi from '../api/admin'
 import type { AdminUser } from '../api/admin'
 import type { AdminRole } from '../api/admin'
 import { useAdminAuthStore } from '../stores/auth'
 
-const router = useRouter()
 const authStore = useAdminAuthStore()
 const users = ref<AdminUser[]>([])
 const roles = ref<AdminRole[]>([])

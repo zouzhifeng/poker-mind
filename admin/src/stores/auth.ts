@@ -12,6 +12,17 @@ export const useAdminAuthStore = defineStore('adminAuth', () => {
 
   const isAuthenticated = computed(() => !!token.value)
   const permissions = computed<string[]>(() => user.value?.permissions || [])
+  const defaultAccessPath = computed(() => {
+    const routes = [
+      { path: '/', permission: 'admin:menu:dashboard' },
+      { path: '/users', permission: 'admin:menu:user' },
+      { path: '/roles', permission: 'admin:menu:role' },
+      { path: '/admin-users', permission: 'admin:menu:admin-user' },
+      { path: '/admin-roles', permission: 'admin:menu:admin-role' },
+      { path: '/ai-analysis-logs', permission: 'admin:menu:ai-logs' },
+    ]
+    return routes.find((route) => permissions.value.includes(route.permission))?.path || '/login'
+  })
 
   function hasPermission(code: string) {
     return permissions.value.includes(code)
@@ -23,8 +34,12 @@ export const useAdminAuthStore = defineStore('adminAuth', () => {
 
   function setSession(newToken: string, newUser: any) {
     token.value = newToken
-    user.value = { ...newUser, role: 'admin' }
+    setUser(newUser)
     localStorage.setItem('admin_token', newToken)
+  }
+
+  function setUser(newUser: any) {
+    user.value = { ...newUser, role: 'admin' }
     localStorage.setItem('admin_user', JSON.stringify(user.value))
   }
 
@@ -40,9 +55,11 @@ export const useAdminAuthStore = defineStore('adminAuth', () => {
     user,
     isAuthenticated,
     permissions,
+    defaultAccessPath,
     hasPermission,
     hasAnyPermission,
     setSession,
+    setUser,
     logout,
   }
 })

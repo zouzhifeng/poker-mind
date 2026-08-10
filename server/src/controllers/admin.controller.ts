@@ -8,6 +8,8 @@ import {
   updateRoleSchema,
   createAdminUserSchema,
   updateAdminUserSchema,
+  createAdminRoleSchema,
+  updateAdminRoleSchema,
 } from '../validators/share.validator'
 import { USER_ROLE_PERMISSION_GROUPS, ADMIN_PERMISSION_GROUPS } from '../constants/permissions'
 import { AuthRequest } from '../middleware/auth'
@@ -61,9 +63,39 @@ export async function listRoles(_req: AuthRequest, res: Response, next: NextFunc
   } catch (err) { next(err) }
 }
 
-export async function listAdminPermissionGroups(_req: AuthRequest, res: Response, next: NextFunction) {
+export async function listAdminRoles(_req: AuthRequest, res: Response, next: NextFunction) {
   try {
-    res.json({ permissionGroups: ADMIN_PERMISSION_GROUPS })
+    const roles = await adminService.listAdminRoles()
+    res.json({ roles, permissionGroups: ADMIN_PERMISSION_GROUPS })
+  } catch (err) { next(err) }
+}
+
+export async function createAdminRole(req: AuthRequest, res: Response, next: NextFunction) {
+  try {
+    const body = createAdminRoleSchema.parse(req.body)
+    const role = await adminService.createAdminRole(body)
+    res.status(201).json(role)
+  } catch (err: any) {
+    if (err.name === 'ZodError') return res.status(400).json({ error: err.errors[0].message })
+    next(err)
+  }
+}
+
+export async function updateAdminRole(req: AuthRequest, res: Response, next: NextFunction) {
+  try {
+    const body = updateAdminRoleSchema.parse(req.body)
+    const role = await adminService.updateAdminRole(req.params.code, body)
+    res.json(role)
+  } catch (err: any) {
+    if (err.name === 'ZodError') return res.status(400).json({ error: err.errors[0].message })
+    next(err)
+  }
+}
+
+export async function deleteAdminRole(req: AuthRequest, res: Response, next: NextFunction) {
+  try {
+    await adminService.deleteAdminRole(req.params.code)
+    res.status(204).send()
   } catch (err) { next(err) }
 }
 
@@ -73,6 +105,13 @@ export async function listAdminUsers(req: AuthRequest, res: Response, next: Next
     const pageSize = parseInt(req.query.pageSize as string) || 20
     const result = await adminService.listAdminUsers(page, pageSize)
     res.json(result)
+  } catch (err) { next(err) }
+}
+
+export async function listAdminRoleOptions(_req: AuthRequest, res: Response, next: NextFunction) {
+  try {
+    const roles = await adminService.listAdminRoleOptions()
+    res.json({ roles })
   } catch (err) { next(err) }
 }
 
